@@ -1,6 +1,6 @@
 # Pre-registration draft: decision flip probability for first-time and experienced authors at ICLR, 2017-2027
 
-Status: draft, not posted. Revised on 16 December 2026 after three independent checks of the plan. To be revised once more when the dataset's coverage counts are in. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
+Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan. To be revised again after the prior-art sweep and when the dataset's coverage counts are in; not final before both. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
 
 ## 1. Study information
 
@@ -132,10 +132,10 @@ The code was run on made-up papers with known differences. Numbers of papers and
 | No difference, 10% of papers in group 1 | 0.2 | -0.1 | 93% | 8% | -0.1 | -0.3 | 95% | 5% |
 
 - **What can be detected in 2021-2025.** The standard error of the gap is about 0.7 points with 20% of papers in group 1 and 0.9 points with 10%, so a true gap of about 2 to 2.5 points is found 80% of the time.
-- **"Similar".** With no true difference, the estimate fell within 3 points of zero in 98% of datasets for 2021-2025 (95% with a 10% group), and in 83% for 2017-2020 (57% with a 10% group). "Similar" is therefore claimed for 2021-2025 only.
+- **"Similar".** With no true difference, the 90% interval lay inside -3 to +3 points, so "similar" could be claimed, in 98% of datasets for 2021-2025 (95% with a 10% group), and in 83% for 2017-2020 (57% with a 10% group). "Similar" is therefore claimed for 2021-2025 only.
 - **H2.** A spread ratio of 1.2 was found in every dataset, with estimates of 1.20; false alarms 2% to 8%.
 - **H3 without controls.** A stricter rule (5.5 points lower acceptance) was found in every dataset. If first-time papers are only weaker on average, noisy scores and a chair who knows the true quality would create a gap of 5.1 points, which is why that number is printed next to H3.
-- **H3 false alarms.** 3% with 20% of papers in group 1, but 13% (8 of 60) with 10%. This is being rerun with 400 datasets. [FALSE ALARMS]
+- **H3 false alarms.** In 400 datasets with no true difference (version without controls, 200 bootstrap samples), the 95% interval excluded zero in 4.3% with 20% of papers in group 1 and 7.3% with 10%, where 5% is expected. With a small group the interval is slightly too narrow; this is checked again with the real group sizes and the 2,000 samples of the real analysis.
 - **Known weak point.** For simulated pairs in 2017-2020, the interval of part (c) covered the truth only 72% to 75% of the time when the decision rules differed. The mean of two whole-number scores takes few values, so this part moves in steps. It is reported as exploratory in those years and in 2027.
 
 Not yet written: the controls in 5.5 that need preprint and prestige data, and the sensitivity analyses in section 6. They reuse the same functions. The code is frozen and its version recorded here before posting.
@@ -171,4 +171,4 @@ Public data only. Results are reported for groups; no author or paper is named. 
 2. Share of first-time papers per year, share of linked authors and papers lost at each step, from the dataset's coverage report. Redo the table in section 7 with the real group sizes.
 3. Score scale and number of reviews in 2026 and 2027, and whether 2027 scores are final.
 4. Simulation of H3 with prestige groups. The published prestige gap is 0.5 to 1.6 points, so H3 may not resolve a gap of that size.
-5. The [FALSE ALARMS] result in section 7.
+5. Test H3 again for false alarms with the real group sizes, 2,000 bootstrap samples and the controls.
