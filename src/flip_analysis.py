@@ -35,20 +35,38 @@ def summarise(papers):
     return p
 
 
-def fit_rule(mean, sd, group, accepted, w=None):
-    """Logistic regression with intercept, mean, sd and group. A ridge of 1e-3 only keeps the
-    fit finite. Returns coefficients and their covariance."""
-    X = np.column_stack([np.ones_like(mean), mean, sd, group])
+def logistic(X, y, w=None, ridge=1e-4, start=None):
+    """Newton's method. A step that does not improve the fit is halved until it does; without this
+    the squared score term makes some bootstrap samples jump away and never settle."""
     w = np.ones(len(X)) if w is None else w
-    b, ridge = np.zeros(4), np.diag([0, 1e-3, 1e-3, 1e-3])
-    for _ in range(60):
+    b = np.zeros(X.shape[1]) if start is None else start
+
+    def loss(b):
+        z = X @ b
+        return w @ (np.logaddexp(0, z) - y * z) + ridge * b @ b / 2
+
+    now = loss(b)
+    for _ in range(100):
         q = 1 / (1 + np.exp(-np.clip(X @ b, -35, 35)))
-        H = (X * (w * q * (1 - q))[:, None]).T @ X + ridge
-        step = np.linalg.solve(H, X.T @ (w * (accepted - q)) - ridge @ b)
-        b = b + np.clip(step, -5, 5)
-        if np.abs(step).max() < 1e-8:
+        grad = X.T @ (w * (y - q)) - ridge * b
+        if np.abs(grad).max() < 1e-6:
+            return b
+        step = np.linalg.solve((X * (w * q * (1 - q))[:, None]).T @ X + ridge * np.eye(len(b)), grad)
+        size = 1.0
+        while (new := loss(b + size * step)) > now and size > 1e-8:
+            size /= 2
+        if size <= 1e-8:
             break
-    return b, np.linalg.inv(H)
+        b, now = b + size * step, new
+    if np.abs(grad).max() > 1e-3:
+        raise RuntimeError(f"logistic regression did not converge, gradient {np.abs(grad).max():.2g}")
+    return b
+
+
+def fit_rule(mean, sd, group, accepted, w=None):
+    """Logistic regression with intercept, mean, sd and group. The small ridge only keeps the fit
+    finite."""
+    return logistic(np.column_stack([np.ones_like(mean), mean, sd, group]), accepted, w, ridge=1e-3)
 
 
 def says_accept(mean, sd, rule, group):
@@ -127,8 +145,8 @@ class SplitHalfYear:
         """w: bootstrap weight of every decided paper of the year."""
         d = self.d
         w = np.ones(len(d)) if w is None else w
-        rule, _ = fit_rule(d["mean"].to_numpy(), d["sd"].to_numpy(), d["group"].to_numpy(float),
-                           d["accepted"].to_numpy(float), w)
+        rule = fit_rule(d["mean"].to_numpy(), d["sd"].to_numpy(), d["group"].to_numpy(float),
+                        d["accepted"].to_numpy(float), w)
         s, v = self.splits, w[self.enough]
         bands = self.band.max() + 1
         share, flip, rate = {}, {}, {}
@@ -267,8 +285,8 @@ class ModelYear:
         w = np.ones(len(self.p)) if w is None else w
         x = self.x + (w - 1) @ self.influence
         d, v = self.p[self.done], w[self.done]
-        rule, _ = fit_rule(d["mean"].to_numpy(), d["sd"].to_numpy(), d["group"].to_numpy(float),
-                           d["accepted"].to_numpy(float), v)
+        rule = fit_rule(d["mean"].to_numpy(), d["sd"].to_numpy(), d["group"].to_numpy(float),
+                        d["accepted"].to_numpy(float), v)
         data = [(pat, np.bincount(index, w[rows], len(pat))) for pat, rows, index in self.data]
         out = model_flip(x, self.values, rule, data)
         return out | dict(log_spread=x[len(self.values) + 2]), v.sum()

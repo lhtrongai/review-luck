@@ -32,7 +32,7 @@ The data are public and existed before this registration. What I have seen:
 
 ## 3. Data
 
-- **Papers, reviews, decisions:** all ICLR 2017-2027 submissions on OpenReview: scores, confidence, decisions, withdrawn and desk-rejected status, primary area (2024 on).
+- **Papers, reviews, decisions:** all ICLR 2017-2027 submissions on OpenReview: scores, confidence, decisions, withdrawn and desk-rejected status, primary area (2023 on).
 - **Scores:** official reviews only. In 2017, 22 papers also carry a score from a public comment, which the dataset behind Huang (2026) counts as a review; it is not counted here.
 - **Author histories:** DBLP XML dump of 15 December 2026, main-track papers at ICLR, NeurIPS and ICML (from 2022 the NeurIPS volume may also hold datasets and benchmarks papers); OpenReview profiles for career stage and institution.
 - **Still to be collected:** whether a public preprint existed before the reviews were due (arXiv), and whether code was released. The controls that need them are marked below.
@@ -113,7 +113,7 @@ The log ratio of reviewer spread, first-time to experienced, from the ordered pr
 
 ### 5.5 H3: acceptance at the same scores
 
-Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (top-25 university, industry lab, other; most prestigious author), primary area (2024 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
+Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (top-25 university, industry lab, other; most prestigious author), primary area (2023 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
 
 Noisy scores alone can create such a gap: if first-time papers are weaker on average, and area chairs see quality that the scores miss, first-time papers will be accepted less often at the same scores even if the group plays no role. The gap that this mechanism alone would produce is computed from the fitted score model, assuming area chairs know true quality exactly, and is printed next to every H3 result. H3 counts as supported only if the observed gap is larger than that.
 
@@ -130,7 +130,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 
 ## 6. Sensitivity analyses
 
-1. One rule for all years with year intercepts, as in Huang (2026); a rule without the group term; a rule that adds primary area (2024-2025); and a rule that adds prestige (2021-2025).
+1. One rule for all years with year intercepts, as in Huang (2026); a rule without the group term; a rule that adds primary area (2023-2025); and a rule that adds prestige (2021-2025).
 2. The five other definitions of experience; withdrawals after the decision left out; desk rejections with scores counted as rejected.
 3. Withdrawn papers with scores added, with the rule fitted on decided papers; and withdrawn papers counted as rejected in H3.
 4. Reviews with confidence 2 or lower removed.
@@ -144,6 +144,8 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 ## 7. Test on made-up data
 
 The code was run on made-up papers with known differences. Numbers of papers and reviews, score scales and decision rules came from all real ICLR papers of each year together, and the group label was random. Real group labels were used only to count papers.
+
+**The numbers in this section are being recomputed.** The 2021 decision rule behind the 2021-2025 columns was fitted wrongly.
 
 60 made-up datasets per case, 120 bootstrap samples each. The share of papers in group 1 is the real share of first-time papers of each year (section 3). Gaps in percentage points. "Detected" means that the 95% interval excludes zero.
 

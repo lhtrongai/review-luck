@@ -37,8 +37,8 @@ def templates():
         p = summarise(d[d["year"] == y])
         p["group"] = rng.integers(0, 2, len(p))  # random halves: both describe all papers
         values, x, _, _ = fit_scores(p)
-        rule, _ = fit_rule(p["mean"].to_numpy(), p["sd"].to_numpy(), np.zeros(len(p)),
-                           p["accepted"].to_numpy(float))
+        rule = fit_rule(p["mean"].to_numpy(), p["sd"].to_numpy(), np.zeros(len(p)),
+                        p["accepted"].to_numpy(float))
         cuts, groups = unpack(x, len(values))
         out[y] = dict(values=values, cuts=cuts, sigma=groups[0][1], rule=rule, n=p["n"].to_numpy(), share=share[y])
     return out
