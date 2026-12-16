@@ -13,16 +13,31 @@ import pandas as pd
 from flip_analysis import fit_scores, summarise, unpack
 
 
-def logistic(X, y, w=None, ridge=1e-4):
+def logistic(X, y, w=None, ridge=1e-4, start=None):
+    """Newton's method. A step that does not improve the fit is halved until it does; without this
+    the squared score term makes some bootstrap samples jump away and never settle."""
     w = np.ones(len(X)) if w is None else w
-    b = np.zeros(X.shape[1])
+    b = np.zeros(X.shape[1]) if start is None else start
+
+    def loss(b):
+        z = X @ b
+        return w @ (np.logaddexp(0, z) - y * z) + ridge * b @ b / 2
+
+    now = loss(b)
     for _ in range(100):
         q = 1 / (1 + np.exp(-np.clip(X @ b, -35, 35)))
-        H = (X * (w * q * (1 - q))[:, None]).T @ X + ridge * np.eye(len(b))
-        step = np.linalg.solve(H, X.T @ (w * (y - q)) - ridge * b)
-        b = b + np.clip(step, -5, 5)
-        if np.abs(step).max() < 1e-8:
+        grad = X.T @ (w * (y - q)) - ridge * b
+        if np.abs(grad).max() < 1e-6:
+            return b
+        step = np.linalg.solve((X * (w * q * (1 - q))[:, None]).T @ X + ridge * np.eye(len(b)), grad)
+        size = 1.0
+        while (new := loss(b + size * step)) > now and size > 1e-8:
+            size /= 2
+        if size <= 1e-8:
             break
+        b, now = b + size * step, new
+    if np.abs(grad).max() > 1e-3:
+        raise RuntimeError(f"logistic regression did not converge, gradient {np.abs(grad).max():.2g}")
     return b
 
 
@@ -37,8 +52,10 @@ def matched_gap(decided, controls=(), boot=500, seed=0):
         cols += list(pd.get_dummies(d[list(controls)].astype("category"), drop_first=True).to_numpy(float).T)
     X, y, g = np.column_stack(cols), d["accepted"].to_numpy(float), d["group"].to_numpy(bool)
 
+    first = logistic(X, y)
+
     def effect(w):
-        b = logistic(X, y, w)
+        b = logistic(X, y, w, start=first)
         on = X[g] @ b
         p = lambda z: 1 / (1 + np.exp(-np.clip(z, -35, 35)))
         return np.average(p(on) - p(on - b[0]), weights=w[g])

@@ -1,6 +1,6 @@
 # Pre-registration draft: decision flip probability for first-time and experienced authors at ICLR, 2017-2027
 
-Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan and a literature sweep. To be revised once more when the dataset's coverage counts are in; not final before that. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
+Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan and a literature sweep. The dataset's counts are in; section 7 is being rerun with the real group sizes. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
 
 ## 1. Study information
 
@@ -33,28 +33,53 @@ The data are public and existed before this registration. What I have seen:
 ## 3. Data
 
 - **Papers, reviews, decisions:** all ICLR 2017-2027 submissions on OpenReview: scores, confidence, decisions, withdrawn and desk-rejected status, primary area (2024 on).
-- **Author histories:** DBLP XML dump (date to be recorded), main-track papers at ICLR, NeurIPS and ICML; OpenReview profiles for career stage and institution.
+- **Scores:** official reviews only. In 2017, 22 papers also carry a score from a public comment, which the dataset behind Huang (2026) counts as a review; it is not counted here.
+- **Author histories:** DBLP XML dump of 15 December 2026, main-track papers at ICLR, NeurIPS and ICML (from 2022 the NeurIPS volume may also hold datasets and benchmarks papers); OpenReview profiles for career stage and institution.
 - **Still to be collected:** whether a public preprint existed before the reviews were due (arXiv), and whether code was released. The controls that need them are marked below.
 
 **Papers used.**
 
-- Main analysis: papers with an accept or reject decision. Workshop invitations (2017, 2018) and desk rejections that have scores count as rejected, as in Huang (2026).
-- Desk-rejected papers without scores are counted per group and reported separately.
-- The number of papers each group loses at every step (desk rejection, withdrawal, fewer than 4 scores, history not linked) is reported per year.
+- Main analysis: papers with an accept or reject decision, also if the authors withdrew the paper after the decision (357 papers with scores in 2021-2025). Workshop invitations (2017, 2018) count as rejected, as in Huang (2026).
+- Desk rejections are not decisions on scores and are left out, also when the paper has scores. This concerns 32 papers in 2017-2025 and 685 in 2026.
+- Desk-rejected papers are counted per group and reported separately.
+- The number of papers each group loses at every step (desk rejection, withdrawal, fewer than 4 scores, history not linked) is reported per year. These counts are outcomes split by group, so they are computed only after this is posted.
 - Withdrawn papers with scores inform the score model and enter the sensitivity analyses in section 6.
-- Papers where the history of any author cannot be linked are left out of the main analysis if no linked author has an earlier paper (their group is unknown); they are assigned to each group in turn as a sensitivity analysis.
-- Analysis starts only if at least 80% of authorships are linked.
+- Papers whose group is unknown (section 4) are left out of the main analysis; they are assigned to each group in turn as a sensitivity analysis.
+- Analysis starts only if at least 80% of authorships are linked to DBLP. The dataset has 91.3% overall and at least 81% in every year.
+
+**Group sizes.** Decided papers; 2017-2020 with at least 1 score, from 2021 with at least 4. Counts only, no scores or decisions by group.
+
+| Year | First-time | Experienced | Unknown | First-time share of known |
+|---|---|---|---|---|
+| 2017 | 92 | 375 | 20 (and 3 with hidden authors) | 19.7% |
+| 2018 | 217 | 649 | 56 | 25.1% |
+| 2019 | 266 | 1,031 | 126 | 20.5% |
+| 2020 | 389 | 1,644 | 180 | 19.1% |
+| 2021 | 273 | 1,755 | 59 | 13.5% |
+| 2022 | 258 | 1,823 | 44 | 12.4% |
+| 2023 | 240 | 2,381 | 52 | 9.2% |
+| 2024 | 366 | 3,887 | 90 | 8.6% |
+| 2025 | 505 | 6,745 | 142 | 7.0% |
+| **2021-2025** | **1,642** | **16,591** | **387** | **9.0%** |
+| 2026 | 866 | 10,525 | 298 | 7.6% |
+
+ICLR 2027 has no decisions yet, and the authors of papers under review are hidden. Its part of the analysis is run when both are public.
 
 ## 4. Variables
 
-**Group (main definition).** First-time paper: no author has a main-track ICLR, NeurIPS or ICML paper published before the submission deadline. Experienced paper: at least one author has one.
+**Group (main definition).** First-time paper: no author has a main-track ICLR, NeurIPS or ICML paper published before. DBLP gives only the year, so "before" means a conference year earlier than the ICLR year. Experienced paper: at least one author has one.
+
+**How an author's history is found.** The label must not depend on the decision on the paper itself. Accepted papers are listed in DBLP and rejected ones are not, so the title of the paper under study is never used to find its authors. An author is matched through the DBLP page named on the OpenReview profile, through earlier accepted ICLR papers of the same profile, and through every DBLP person with the same name. If several DBLP persons share the name and only some have an earlier paper, the author is unknown. A paper is experienced if any author is, first-time if all authors are new, and unknown otherwise.
+
+Check on authors whose DBLP identity is known from the title of an accepted paper and who have no DBLP page on their profile: in 2021-2026, 1.1% of those with an earlier paper are labelled new and 0.9% of those without one are labelled experienced (2017-2020: 5.5% and 0.04%).
 
 **Other definitions, each run through the same main analysis:**
 
 1. first author only;
 2. earlier papers of the most experienced author: 0, 1-2, 3-9, 10 or more;
 3. all authors are students at submission time according to their profiles;
-4. no author has an earlier ICLR submission, including rejected ones.
+4. no author has an earlier ICLR submission, including rejected ones (2022 on, because submissions before 2021 carry no profile IDs);
+5. NeurIPS papers of the year before the ICLR edition not counted, because their acceptance is announced close to the ICLR deadline.
 
 **Outcome, flip probability.** The chance that two separate pairs of reviewers lead to different decisions on the same paper. A pair's two scores become a decision through a logistic rule fitted to the real decisions of that year on the mean score, the standard deviation of the scores and the group; the pair accepts when the fitted probability is at least one half. It is a disagreement between predicted decisions, not an observed second decision.
 
@@ -70,7 +95,7 @@ For each paper with a decision and at least 4 scores, take every way to choose t
 
 ### 5.2 Flip probability in 2017-2020 and 2027: simulated pairs
 
-In 2017-2020 only 44, 18, 76 and 158 decided papers have at least 4 scores, too few to split by group. In 2027 most papers have exactly 3 (36,469 of 40,458 in a November 2026 snapshot, arXiv 2611.40199), so papers with 4 or more are a selected minority. For each of these years, an ordered probit score model is fitted to all papers with scores. Cutpoints are shared by the groups; mean quality, variance of quality and reviewer spread are separate for each group. The flip probability of two pairs of reviewers is then computed exactly from the fitted model and the decision rule, for the decided papers.
+In 2017-2020 only 24, 18, 76 and 158 decided papers have at least 4 scores, too few to split by group. In 2027 most papers have exactly 3 (36,469 of 40,458 in a November 2026 snapshot, arXiv 2611.40199), so papers with 4 or more are a selected minority. For each of these years, an ordered probit score model is fitted to all papers with scores. Cutpoints are shared by the groups; mean quality, variance of quality and reviewer spread are separate for each group. The flip probability of two pairs of reviewers is then computed exactly from the fitted model and the decision rule, for the decided papers.
 
 The same model is also run on 2021-2025 and shown next to the split-half estimate. If the two gaps differ by more than 3 points in the pooled 2021-2025 data, the 2017-2020 and 2027 numbers are reported as exploratory. In these years part (c) of 5.3 is exploratory in any case (section 7).
 
@@ -106,7 +131,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 ## 6. Sensitivity analyses
 
 1. One rule for all years with year intercepts, as in Huang (2026); a rule without the group term; a rule that adds primary area (2024-2025); and a rule that adds prestige (2021-2025).
-2. The four other definitions of experience.
+2. The five other definitions of experience; withdrawals after the decision left out; desk rejections with scores counted as rejected.
 3. Withdrawn papers with scores added, with the rule fitted on decided papers; and withdrawn papers counted as rejected in H3.
 4. Reviews with confidence 2 or lower removed.
 5. Within strata of primary area, institution prestige and number of reviews.
@@ -173,7 +198,7 @@ Public data only. Results are reported for groups; no author or paper is named. 
 ## 10. Open points before posting
 
 1. Prestige: Ibrahim et al. (2026) use the top 25 of CSRankings, any author, industry labs counted outside the top 25, but do not give the ranking year or the list of institutions. Record the snapshot used here and write the list of industry labs.
-2. Share of first-time papers per year, share of linked authors and papers lost at each step, from the dataset's coverage report. Redo the table in section 7 with the real group sizes.
-3. Score scale and number of reviews in 2026 and 2027, and whether 2027 scores are final.
+2. Redo the table in section 7 with the real group sizes (running).
+3. ICLR 2026 scores are 0, 2, 4, 6, 8 or 10, with 3.9 reviews per decided paper. ICLR 2027 scores run from 1 to 4, with 3.1 reviews per paper, and are not final.
 4. Simulation of H3 with prestige groups. The published prestige gap is 0.5 to 1.6 points, so H3 may not resolve a gap of that size.
 5. Test H3 again for false alarms with the real group sizes, 2,000 bootstrap samples and the controls.

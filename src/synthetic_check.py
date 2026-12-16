@@ -1,8 +1,8 @@
 """Run the planned analysis on made-up papers whose true answer is known.
 
 Score scales, cutpoints, numbers of reviews and decision rules come from all real papers of each
-year together. The group label is random, and the differences between groups are invented here.
-No real author information is used.
+year together. The group label is random, with the real share of first-time papers of that year
+(results/group_sizes.csv), and the differences between groups are invented here.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -10,26 +10,27 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-import reviews
+import dataset
+from reviews import RESULTS
 from matched_scores import matched_gap, noise_only_gap
 from flip_analysis import committee_model, fit_rule, fit_scores, split_half, summarise, unpack
 
 SEED = 20261216
-WORKERS = 4
+WORKERS = 5
 MAIN, EARLY = [2021, 2022, 2023, 2024, 2025], [2017, 2018, 2019, 2020]
-SCENARIOS = {  # share of group 1, shift of paper quality, ratio of reviewer spread, shift of the rule
-    "no difference": (.2, 0, 1, 0),
-    "lower scores only": (.2, -.4, 1, 0),
-    "wider spread only": (.2, 0, 1.2, 0),
-    "stricter chair only": (.2, 0, 1, -.7),
-    "all three": (.2, -.4, 1.2, -.7),
-    "no difference, 10% group": (.1, 0, 1, 0),
+SCENARIOS = {  # shift of paper quality, ratio of reviewer spread, shift of the rule
+    "no difference": (0, 1, 0),
+    "lower scores only": (-.4, 1, 0),
+    "wider spread only": (0, 1.2, 0),
+    "stricter chair only": (0, 1, -.7),
+    "all three": (-.4, 1.2, -.7),
 }
 
 
 def templates():
-    d = reviews.load()
-    d = d[~d["withdrawn"]]
+    d = dataset.load()
+    d = d[d["decided"]]
+    share = pd.read_csv(RESULTS / "group_sizes.csv", index_col="year")["first_time_share"]
     out = {}
     rng = np.random.default_rng(SEED)
     for y in EARLY + MAIN:
@@ -39,17 +40,17 @@ def templates():
         rule, _ = fit_rule(p["mean"].to_numpy(), p["sd"].to_numpy(), np.zeros(len(p)),
                            p["accepted"].to_numpy(float))
         cuts, groups = unpack(x, len(values))
-        out[y] = dict(values=values, cuts=cuts, sigma=groups[0][1], rule=rule, n=p["n"].to_numpy())
+        out[y] = dict(values=values, cuts=cuts, sigma=groups[0][1], rule=rule, n=p["n"].to_numpy(), share=share[y])
     return out
 
 
 def make(temp, years, scenario, rng, copies=1):
-    share, shift, ratio, chair = SCENARIOS[scenario]
+    shift, ratio, chair = SCENARIOS[scenario]
     frames = []
     for y in years:
         t = temp[y]
         n = np.tile(t["n"], copies)
-        g = (rng.random(len(n)) < share).astype(int)
+        g = (rng.random(len(n)) < t["share"]).astype(int)
         theta = g * shift + t["sigma"] * rng.normal(size=len(n))
         latent = np.repeat(theta, n) + np.repeat(np.where(g, ratio, 1.0), n) * rng.normal(size=n.sum())
         scores = np.split(t["values"][np.searchsorted(t["cuts"], latent)], np.cumsum(n)[:-1])
@@ -84,36 +85,35 @@ def truth(job):
 
 
 def matched(job):
-    temp, scenario, rep = job
+    temp, scenario, rep, boot = job
     rng = np.random.default_rng([SEED, rep, 7, list(SCENARIOS).index(scenario)])
     d = make(temp, MAIN, scenario, rng)
-    est, low, high = matched_gap(d, boot=200)
+    est, low, high = matched_gap(d, boot=boot)
     return dict(scenario=scenario, estimate=est, detected=low > 0 or high < 0,
                 noise_only=noise_only_gap(d, 2) if rep < 4 else np.nan)
 
 
-def false_alarms(reps=400):
+def false_alarms(reps=400, boot=2000):
     """How often the matched-score interval excludes zero when there is no difference."""
     temp = templates()
-    names = ["no difference", "no difference, 10% group"]
     with ProcessPoolExecutor(WORKERS) as ex:
-        m = pd.DataFrame(ex.map(matched, [(temp, s, 1000 + r) for s in names for r in range(reps)]))
+        m = pd.DataFrame(ex.map(matched, [(temp, "no difference", 1000 + r, boot) for r in range(reps)]))
     m = m.groupby("scenario", sort=False).agg(
         reps=("estimate", "size"), estimate=("estimate", "mean"), sd=("estimate", "std"),
         detected=("detected", "mean")).reset_index()
-    m.round(4).to_csv(reviews.RESULTS / "synthetic_check_false_alarms.csv", index=False)
+    m.round(4).to_csv(RESULTS / "synthetic_check_false_alarms.csv", index=False)
     print(m.round(4).to_string(index=False))
 
 
 def main(reps=60, boot=120):
     temp = templates()
     with ProcessPoolExecutor(WORKERS) as ex:
-        m = pd.DataFrame(ex.map(matched, [(temp, s, r) for s in SCENARIOS for r in range(reps)]))
+        m = pd.DataFrame(ex.map(matched, [(temp, s, r, 200) for s in SCENARIOS for r in range(reps)]))
     m = m.groupby("scenario", sort=False).agg(
         estimate=("estimate", "mean"), sd=("estimate", "std"), detected=("detected", "mean"),
         noise_only=("noise_only", "mean")).reset_index()
-    reviews.RESULTS.mkdir(exist_ok=True)
-    m.round(4).to_csv(reviews.RESULTS / "synthetic_check_matched_scores.csv", index=False)
+    RESULTS.mkdir(exist_ok=True)
+    m.round(4).to_csv(RESULTS / "synthetic_check_matched_scores.csv", index=False)
     print(m.round(4).to_string(index=False), flush=True)
     pairs = [(m, s) for m in ("split", "model") for s in SCENARIOS]
     with ProcessPoolExecutor(WORKERS) as ex:
@@ -129,8 +129,8 @@ def main(reps=60, boot=120):
         mean_se=("se", "mean"), covered=("covered", "mean"), detected=("detected", "mean"),
         within3=("within3", "mean")).reset_index()
     out = out[~out["quantity"].str.startswith("flip_")]
-    reviews.RESULTS.mkdir(exist_ok=True)
-    out.round(4).to_csv(reviews.RESULTS / "synthetic_check.csv", index=False)
+    RESULTS.mkdir(exist_ok=True)
+    out.round(4).to_csv(RESULTS / "synthetic_check.csv", index=False)
     print(out.round(4).to_string(index=False))
 
 
