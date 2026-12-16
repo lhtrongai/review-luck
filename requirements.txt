@@ -3,3 +3,9 @@ pandas
 pyarrow
 scipy
 scikit-learn
+requests
+lxml
+tqdm
+rapidfuzz
+
+

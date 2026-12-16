@@ -12,3 +12,8 @@ python -m venv .venv
 ```
 
 Place `iclr25v2.parquet` in `data/raw/berenslab/` before running. Tables are written to `results/`.
+
+## Dataset collection
+
+The data pipeline collects public ICLR OpenReview records (submissions, reviews, meta-reviews, decisions, and public author profiles) for 2017–2027 together with DBLP main-track publication histories for ICLR, NeurIPS, and ICML, links OpenReview authors to DBLP person records, and builds local tabular datasets under `data/` for research on peer review.
+
