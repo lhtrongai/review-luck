@@ -26,7 +26,7 @@ All results are associations. The wording is "goes with", never "causes".
 The data are public and existed before this registration. What I have seen:
 
 - I know the main findings of the studies listed in section 8, including acceptance gaps by institution prestige, country and gender at ICLR.
-- I have read the ICLR 2027 blog post which says that about 20% of ICLR 2026 submissions had no author who could serve as a reciprocal reviewer, that about a quarter of those were desk-rejected, and that the rest were accepted at about half the usual rate. This group overlaps with first-time papers, so I expect a raw acceptance gap.
+- I know the ICLR 2027 blog post which says that about 20% of ICLR 2026 submissions had no author who could serve as a reciprocal reviewer, that about a quarter of those were desk-rejected, and that the rest were accepted at about half the usual rate. This group overlaps with first-time papers, so I expect a raw acceptance gap.
 - I have computed flip probabilities, score variance shares and decision rules for **all papers together**, 2017-2025, to reproduce Huang (2026). All nine years fall inside the published 95% intervals.
 - I have **not** computed any score, decision, spread or flip statistic split by author experience, prestige, career stage, country or gender.
 
@@ -137,7 +137,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 5. Within strata of primary area, institution prestige and number of reviews.
 6. Bootstrap over last authors instead of papers.
 7. Leaving out one year at a time.
-8. Wrong links: from the 200 hand-checked authorships, the share of papers put in the wrong group is estimated, and group labels are changed at random at that rate.
+8. Wrong links: 185 linked authorships drawn at random were checked against co-authors, titles and careers in DBLP and OpenReview (180 right, 2 wrong, 3 unclear), and the author rechecks 20 of them. From these, the share of papers put in the wrong group is estimated, and group labels are changed at random at that rate.
 
 **Year-to-year patterns (secondary, descriptive).** The group gap in 2017 (single-blind) and 2018 (double-blind), and in 2025, 2026 and 2027 (reciprocal-reviewer rule in 2027). Other things changed in the same years, there is no control venue, and the 2027 rule counts papers at many more venues than the three used here, so no policy effect is claimed. I expect the 2017-2018 intervals to be wide.
 
@@ -168,7 +168,7 @@ Not yet written: the controls in 5.5 that need preprint and prestige data, and t
 
 ## 8. Studies
 
-Known before registration:
+Main findings known before registration, from the full text or the abstract:
 
 - Huang 2026, arXiv 2610.06591: review noise at ICLR 2017-2025, no author groups.
 - Ibrahim, Rahwan and Zaki 2026, arXiv 2607.26280: acceptance at matched scores by prestige, country and gender.
@@ -177,9 +177,6 @@ Known before registration:
 - Beygelzimer et al. 2023, arXiv 2306.03262, and Cortes and Lawrence 2021: NeurIPS consistency experiments.
 - Stelmakh, Shah and Singh 2019: false bias in matched-score tests when scores are noisy.
 - Chen et al. 2024; Tran et al. 2020; Jung et al. 2025, arXiv 2509.25701; Arbuzov, Bei and Mosbacker 2026, arXiv 2611.40199; Tomkins et al. 2017.
-
-Named by the independent checks or the literature sweep, to be read before posting:
-
 - Zhao et al. 2026, arXiv 2609.11983: ICLR 2026 ratings and author reputation.
 - Zhang et al. 2022, arXiv 2211.06398: acceptance at the same score by citation reputation, ICLR 2017-2022.
 - Xu et al. 2026, arXiv 2607.27209: acceptance at the same score by research area.
