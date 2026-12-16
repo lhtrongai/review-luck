@@ -105,6 +105,44 @@ def false_alarms(reps=400, boot=2000):
     print(m.round(4).to_string(index=False))
 
 
+def with_prestige(job):
+    """Matched-score gap with prestige as a control. Prestige is drawn with its real share in each
+    group and year, and papers of the top 25 are accepted 1.6 points more often at the same scores,
+    the largest published gap. shift is the group's own effect on the decision rule (log odds)."""
+    temp, sizes, shift, rep, boot = job
+    rng = np.random.default_rng([SEED, rep, 11, int(-shift * 100)])
+    d = make(temp, MAIN, "no difference", rng)
+    d["prestige"] = "other"
+    for (y, g), i in d.groupby(["year", "group"]).groups.items():
+        d.loc[i, "prestige"] = rng.choice(sizes.columns, len(i), p=sizes.loc[(y, g)])
+    z = np.zeros(len(d))
+    for y in MAIN:
+        r = temp[y]["rule"]
+        z += (d["year"] == y) * (r[0] + r[1] * d["mean"] + r[2] * d["sd"])
+    z += shift * d["group"] + .22 * (d["prestige"] == "top25")
+    d["accepted"] = rng.random(len(d)) < 1 / (1 + np.exp(-z))
+    out = dict(shift=shift)
+    for name, controls in (("without control", ()), ("with prestige", ("prestige",))):
+        est, low, high = matched_gap(d, controls, boot=boot)
+        out |= {f"{name}, estimate": est, f"{name}, detected": low > 0 or high < 0}
+    for k in sizes.columns:
+        out[f"within {k}, estimate"] = matched_gap(d[d["prestige"] == k], boot=2)[0]
+    return out
+
+
+def prestige_test(reps=200, boot=200):
+    temp = templates()
+    t = pd.read_csv(RESULTS / "prestige_sizes.csv")
+    t["group"] = (t["group"] == "first_time").astype(int)
+    t = t.set_index(["year", "group"])[["industry", "other", "top25"]]
+    sizes = t.div(t.sum(axis=1), axis=0)
+    with ProcessPoolExecutor(WORKERS) as ex:
+        m = pd.DataFrame(ex.map(with_prestige, [(temp, sizes, s, r, boot) for s in (0, -.15, -.3) for r in range(reps)]))
+    m = m.groupby("shift").agg(["mean", "std"]).T.round(4)
+    m.to_csv(RESULTS / "synthetic_check_prestige.csv")
+    print(m.to_string())
+
+
 def main_test(reps=400, boot=500):
     """How often the 95% interval of the headline gap (2021-2025) excludes zero with equal groups,
     and how often the 90% interval lies inside -3 to +3 points."""
@@ -151,6 +189,8 @@ def main(reps=60, boot=120):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["false_alarms"]:
         false_alarms(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["prestige_test"]:
+        prestige_test(*map(int, sys.argv[2:]))
     elif sys.argv[1:2] == ["main_test"]:
         main_test(*map(int, sys.argv[2:]))
     else:
