@@ -1,0 +1,174 @@
+# Pre-registration draft: decision flip probability for first-time and experienced authors at ICLR, 2017-2027
+
+Status: draft, not posted. Revised on 16 December 2026 after three independent checks of the plan. To be revised once more when the dataset's coverage counts are in. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
+
+## 1. Study information
+
+**Title.** Decision Flip Probability at ICLR for Papers With and Without an Author Already Published at ICLR, NeurIPS or ICML, 2017-2027
+
+**Author.** Trong Hoang Le, FPT University, Ho Chi Minh City, Vietnam
+
+**Question.** At ICLR, is the chance that a paper's decision would change with a different set of reviewers (decision flip probability) different for papers whose authors have no earlier ICLR, NeurIPS or ICML paper than for papers with at least one such author? How much of the difference goes with (a) where the scores sit, (b) how far reviewers are apart at the same mean score, and (c) how the same scores are turned into a decision?
+
+"First-time" refers to these three conferences only, not to a whole career.
+
+**Hypotheses.**
+
+- **H1 (main).** In 2021-2025, flip probability differs between first-time and experienced papers. The test is two-sided. I expect first-time papers to be higher at the same mean score, but the total gap can go either way: if first-time papers score lower on average, more of them sit far from the acceptance line, where decisions rarely flip.
+- **H2.** At the same paper quality, the reviewer spread differs between the groups (two-sided).
+- **H3.** At the same scores, first-time papers are accepted less often.
+- **H4 (descriptive, no test).** Which features of a submission go with a lower flip probability, in each group.
+
+All results are associations. The wording is "goes with", never "causes".
+
+## 2. What is already known about the data
+
+The data are public and existed before this registration. What I have seen:
+
+- I have read the studies listed in section 8, including acceptance gaps by institution prestige, country and gender at ICLR.
+- I have read the ICLR 2027 blog post which says that about 20% of ICLR 2026 submissions had no author who could serve as a reciprocal reviewer, that about a quarter of those were desk-rejected, and that the rest were accepted at about half the usual rate. This group overlaps with first-time papers, so I expect a raw acceptance gap.
+- I have computed flip probabilities, score variance shares and decision rules for **all papers together**, 2017-2025, to reproduce Huang (2026). All nine years fall inside the published 95% intervals.
+- I have **not** computed any score, decision, spread or flip statistic split by author experience, prestige, career stage, country or gender.
+
+## 3. Data
+
+- **Papers, reviews, decisions:** all ICLR 2017-2027 submissions on OpenReview: scores, confidence, decisions, withdrawn and desk-rejected status, primary area (2024 on).
+- **Author histories:** DBLP XML dump (date to be recorded), main-track papers at ICLR, NeurIPS and ICML; OpenReview profiles for career stage and institution.
+- **Still to be collected:** whether a public preprint existed before the reviews were due (arXiv), and whether code was released. The controls that need them are marked below.
+
+**Papers used.**
+
+- Main analysis: papers with an accept or reject decision. Workshop invitations (2017, 2018) and desk rejections that have scores count as rejected, as in Huang (2026).
+- Desk-rejected papers without scores are counted per group and reported separately.
+- The number of papers each group loses at every step (desk rejection, withdrawal, fewer than 4 scores, history not linked) is reported per year.
+- Withdrawn papers with scores inform the score model and enter the sensitivity analyses in section 6.
+- Papers where the history of any author cannot be linked are left out of the main analysis if no linked author has an earlier paper (their group is unknown); they are assigned to each group in turn as a sensitivity analysis.
+- Analysis starts only if at least 80% of authorships are linked.
+
+## 4. Variables
+
+**Group (main definition).** First-time paper: no author has a main-track ICLR, NeurIPS or ICML paper published before the submission deadline. Experienced paper: at least one author has one.
+
+**Other definitions, each run through the same main analysis:**
+
+1. first author only;
+2. earlier papers of the most experienced author: 0, 1-2, 3-9, 10 or more;
+3. all authors are students at submission time according to their profiles;
+4. no author has an earlier ICLR submission, including rejected ones.
+
+**Outcome, flip probability.** The chance that two separate pairs of reviewers lead to different decisions on the same paper. A pair's two scores become a decision through a logistic rule fitted to the real decisions of that year on the mean score, the standard deviation of the scores and the group; the pair accepts when the fitted probability is at least one half. It is a disagreement between predicted decisions, not an observed second decision.
+
+## 5. Main analysis
+
+### 5.1 Headline: split-half, 2021-2025
+
+For each paper with a decision and at least 4 scores, take every way to choose two disjoint pairs of reviewers. The paper's flip rate is the share of these in which the two pairs decide differently. Average over papers in a group and year, then over years weighted by the number of papers.
+
+- **Main estimate:** the gap (first-time minus experienced), pooled over 2021-2025, the years measured in the same way.
+- ICLR 2026 is reported separately with the same method, because its scores were reset to their values before the rebuttal.
+- No number is pooled across 2017-2020, 2021-2025, 2026 and 2027.
+
+### 5.2 Flip probability in 2017-2020 and 2027: simulated pairs
+
+In 2017-2020 only 44, 18, 76 and 158 decided papers have at least 4 scores, too few to split by group. In 2027 most papers have exactly 3 (36,469 of 40,458 in a November 2026 snapshot, arXiv 2611.40199), so papers with 4 or more are a selected minority. For each of these years, an ordered probit score model is fitted to all papers with scores. Cutpoints are shared by the groups; mean quality, variance of quality and reviewer spread are separate for each group. The flip probability of two pairs of reviewers is then computed exactly from the fitted model and the decision rule, for the decided papers.
+
+The same model is also run on 2021-2025 and shown next to the split-half estimate. If the two gaps differ by more than 3 points in the pooled 2021-2025 data, the 2017-2020 and 2027 numbers are reported as exploratory. In these years part (c) of 5.3 is exploratory in any case (section 7).
+
+### 5.3 The three parts of the gap
+
+The gap is recomputed after switching each of three things from experienced to first-time papers: (a) the distribution of mean scores, in half-point bands merged until each group has at least 20 papers; (b) the flip rate at the same mean score, which uses each paper's full set of scores and not only their standard deviation; (c) the fitted decision rule. Each part is its average effect over the six possible orders, so the parts add up to the gap. They are reported in points, not as shares of the gap.
+
+Part (c) is a difference between fitted rules. It is not attributed to area chairs, because topic, institution, rebuttal and paper quality can all sit in it.
+
+Part (c) says only how much a different rule changes *flips*. A stricter rule for one group moves the acceptance line without making decisions much less stable, so part (c) can be near zero while acceptance differs. Acceptance at the same scores is therefore tested on its own (H3).
+
+### 5.4 H2: reviewer spread
+
+The log ratio of reviewer spread, first-time to experienced, from the ordered probit model of 5.2, pooled over 2017-2025, weighted by papers; 2026 and 2027 separately.
+
+### 5.5 H3: acceptance at the same scores
+
+Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (top-25 university, industry lab, other; most prestigious author), primary area (2024 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
+
+Noisy scores alone can create such a gap: if first-time papers are weaker on average, and area chairs see quality that the scores miss, first-time papers will be accepted less often at the same scores even if the group plays no role. The gap that this mechanism alone would produce is computed from the fitted score model, assuming area chairs know true quality exactly, and is printed next to every H3 result. H3 counts as supported only if the observed gap is larger than that.
+
+### 5.6 Intervals and decision rules
+
+- 95% percentile intervals from 2,000 bootstrap samples of papers within each year; the decision rule is refitted each time, and the score model is moved by one Newton step.
+- **H1** is the single main test: supported if the 95% interval of the pooled gap excludes zero.
+- **"Similar"** is claimed only if the 90% interval lies inside -3 to +3 points, about a tenth of the overall flip probability of 29.6%. Otherwise the result is called inconclusive.
+- H2 and H3 are secondary and share a 5% error rate by the Holm method. Everything else is exploratory and labelled so.
+
+### 5.7 First step on real data
+
+The first run uses ICLR 2024-2025 only, with the same code. It checks that the linking and the pipeline work. It does not change the hypotheses, definitions or decision rules; any change after it is listed as a deviation.
+
+## 6. Sensitivity analyses
+
+1. One rule for all years with year intercepts, as in Huang (2026); a rule without the group term; a rule that adds primary area (2024-2025); and a rule that adds prestige (2021-2025).
+2. The four other definitions of experience.
+3. Withdrawn papers with scores added, with the rule fitted on decided papers; and withdrawn papers counted as rejected in H3.
+4. Reviews with confidence 2 or lower removed.
+5. Within strata of primary area, institution prestige and number of reviews.
+6. Bootstrap over last authors instead of papers.
+7. Leaving out one year at a time.
+8. Wrong links: from the 200 hand-checked authorships, the share of papers put in the wrong group is estimated, and group labels are changed at random at that rate.
+
+**Year-to-year patterns (secondary, descriptive).** The group gap in 2017 (single-blind) and 2018 (double-blind), and in 2025, 2026 and 2027 (reciprocal-reviewer rule in 2027). Other things changed in the same years, there is no control venue, and the 2027 rule counts papers at many more venues than the three used here, so no policy effect is claimed. I expect the 2017-2018 intervals to be wide.
+
+## 7. Test on made-up data
+
+The code was run on made-up papers with known differences. Numbers of papers and reviews, score scales and decision rules came from all real ICLR papers of each year together, and the group label was random.
+
+60 made-up datasets per case, 120 bootstrap samples each; 20% of papers in group 1 unless stated. Gaps in percentage points. "Detected" means that the 95% interval excludes zero.
+
+| Case | Split-half 2021-2025: true gap | mean estimate | interval covers truth | detected | Simulated pairs 2017-2020: true gap | mean estimate | interval covers truth | detected |
+|---|---|---|---|---|---|---|---|---|
+| No difference | -0.1 | 0.0 | 93% | 5% | 0.2 | -0.2 | 98% | 0% |
+| Lower scores only | -4.0 | -4.2 | 93% | 100% | -4.8 | -5.4 | 97% | 98% |
+| Reviewer spread 1.2 times wider only | 2.8 | 2.7 | 97% | 98% | 3.2 | 2.8 | 95% | 82% |
+| Stricter decision rule only | -0.3 | -0.7 | 88% | 17% | -2.3 | -2.0 | 98% | 38% |
+| All three | -1.9 | -2.5 | 95% | 90% | -6.1 | -5.4 | 90% | 100% |
+| No difference, 10% of papers in group 1 | 0.2 | -0.1 | 93% | 8% | -0.1 | -0.3 | 95% | 5% |
+
+- **What can be detected in 2021-2025.** The standard error of the gap is about 0.7 points with 20% of papers in group 1 and 0.9 points with 10%, so a true gap of about 2 to 2.5 points is found 80% of the time.
+- **"Similar".** With no true difference, the estimate fell within 3 points of zero in 98% of datasets for 2021-2025 (95% with a 10% group), and in 83% for 2017-2020 (57% with a 10% group). "Similar" is therefore claimed for 2021-2025 only.
+- **H2.** A spread ratio of 1.2 was found in every dataset, with estimates of 1.20; false alarms 2% to 8%.
+- **H3 without controls.** A stricter rule (5.5 points lower acceptance) was found in every dataset. If first-time papers are only weaker on average, noisy scores and a chair who knows the true quality would create a gap of 5.1 points, which is why that number is printed next to H3.
+- **H3 false alarms.** 3% with 20% of papers in group 1, but 13% (8 of 60) with 10%. This is being rerun with 400 datasets. [FALSE ALARMS]
+- **Known weak point.** For simulated pairs in 2017-2020, the interval of part (c) covered the truth only 72% to 75% of the time when the decision rules differed. The mean of two whole-number scores takes few values, so this part moves in steps. It is reported as exploratory in those years and in 2027.
+
+Not yet written: the controls in 5.5 that need preprint and prestige data, and the sensitivity analyses in section 6. They reuse the same functions. The code is frozen and its version recorded here before posting.
+
+## 8. Studies
+
+Read before registration:
+
+- Huang 2026, arXiv 2610.06591: review noise at ICLR 2017-2025, no author groups.
+- Ibrahim, Rahwan and Zaki 2026, arXiv 2607.26280: acceptance at matched scores by prestige, country and gender.
+- Sun, Danfa and Teplitskiy 2022, arXiv 2101.02701: ICLR before and after double-blind review.
+- Seeber and Bacchelli 2017, Scientometrics: newcomers under single-blind review.
+- Beygelzimer et al. 2023, arXiv 2306.03262, and Cortes and Lawrence 2021: NeurIPS consistency experiments.
+- Stelmakh, Shah and Singh 2019: false bias in matched-score tests when scores are noisy.
+- Chen et al. 2024; Tran et al. 2020; Jung et al. 2025, arXiv 2509.25701; Arbuzov, Bei and Mosbacker 2026, arXiv 2611.40199; Tomkins et al. 2017.
+
+Named by the independent checks, to be read before posting:
+
+- Zhao et al. 2026, arXiv 2609.11983: ICLR 2026 ratings and author reputation.
+- Zhang et al. 2022, arXiv 2211.06398: acceptance at the same score by citation reputation, ICLR 2017-2022.
+- Xu et al. 2026, arXiv 2607.27209: acceptance at the same score by research area.
+- Arbuzov, Mosbacker and Bei 2026, arXiv 2611.01076: simulation of the ICLR 2027 submission limit.
+- Kargaran et al. 2025, arXiv 2511.15462: rebuttals and reviewer disagreement.
+- Jie, Chu and Wang 2026, Research Square 10069566: career stage, affiliation and ICLR outcomes.
+
+## 9. Ethics and sharing
+
+Public data only. Results are reported for groups; no author or paper is named. Code and derived data without names are released with the paper.
+
+## 10. Open points before posting
+
+1. Prestige: Ibrahim et al. (2026) use the top 25 of CSRankings, any author, industry labs counted outside the top 25, but do not give the ranking year or the list of institutions. Record the snapshot used here and write the list of industry labs.
+2. Share of first-time papers per year, share of linked authors and papers lost at each step, from the dataset's coverage report. Redo the table in section 7 with the real group sizes.
+3. Score scale and number of reviews in 2026 and 2027, and whether 2027 scores are final.
+4. Simulation of H3 with prestige groups. The published prestige gap is 0.5 to 1.6 points, so H3 may not resolve a gap of that size.
+5. The [FALSE ALARMS] result in section 7.

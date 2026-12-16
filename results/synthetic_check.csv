@@ -1,0 +1,55 @@
+method,scenario,quantity,truth,mean_estimate,sd_estimate,mean_se,covered,detected,within3
+split,no difference,position,-0.0013,0.0007,0.005,0.0049,0.9333,0.0667,1.0
+split,no difference,spread,0.0002,-0.0004,0.004,0.004,0.95,0.0333,1.0
+split,no difference,chair,0.0,0.0,0.0,0.0002,1.0,0.0,1.0
+split,no difference,gap,-0.0011,0.0003,0.0071,0.0063,0.9333,0.05,0.9833
+split,lower scores only,position,-0.0385,-0.0386,0.0042,0.0049,0.9833,1.0,0.0
+split,lower scores only,spread,-0.0014,-0.0031,0.0042,0.004,0.9167,0.1333,1.0
+split,lower scores only,chair,0.0,0.0,0.0,0.0004,1.0,0.0,1.0
+split,lower scores only,gap,-0.0398,-0.0416,0.0063,0.0062,0.9333,1.0,0.0
+split,wider spread only,position,-0.0096,-0.0094,0.0051,0.0049,0.95,0.45,1.0
+split,wider spread only,spread,0.0373,0.0368,0.0037,0.004,0.9667,1.0,0.0
+split,wider spread only,chair,0.0,0.0,0.0,0.0002,1.0,0.0,1.0
+split,wider spread only,gap,0.0277,0.0274,0.006,0.0064,0.9667,0.9833,0.0667
+split,stricter chair only,position,-0.0006,0.0004,0.0057,0.0048,0.9,0.1167,1.0
+split,stricter chair only,spread,0.0006,-0.001,0.0043,0.004,0.8667,0.1167,1.0
+split,stricter chair only,chair,-0.0031,-0.0064,0.0053,0.0057,0.9333,0.2167,0.9333
+split,stricter chair only,gap,-0.0032,-0.007,0.0092,0.0086,0.8833,0.1667,0.7667
+split,all three,position,-0.0495,-0.0493,0.0053,0.0051,0.9667,1.0,0.0
+split,all three,spread,0.0341,0.0333,0.0036,0.0038,0.95,1.0,0.0
+split,all three,chair,-0.004,-0.0087,0.0074,0.007,0.95,0.4333,0.8
+split,all three,gap,-0.0194,-0.0247,0.0104,0.0103,0.95,0.9,0.0833
+split,"no difference, 10% group",position,0.0015,-0.0007,0.0063,0.0065,0.9333,0.0667,1.0
+split,"no difference, 10% group",spread,0.0009,0.0002,0.0049,0.0054,0.9667,0.0167,1.0
+split,"no difference, 10% group",chair,0.0,-0.0001,0.0006,0.0006,1.0,0.0,1.0
+split,"no difference, 10% group",gap,0.0024,-0.0006,0.0086,0.0085,0.9333,0.0833,0.95
+model,no difference,position,0.0019,-0.001,0.0065,0.007,0.9333,0.0167,1.0
+model,no difference,spread,-0.0,0.0004,0.0031,0.0035,0.9667,0.0333,1.0
+model,no difference,chair,0.0,-0.0018,0.0061,0.008,1.0,0.0,0.9333
+model,no difference,gap,0.0019,-0.0024,0.0104,0.0116,0.9833,0.0,0.8333
+model,no difference,log_spread,-0.0,0.0011,0.0187,0.021,0.9667,0.0333,0.0
+model,lower scores only,position,-0.0474,-0.0518,0.0064,0.0074,0.95,1.0,0.0
+model,lower scores only,spread,-0.0004,-0.0001,0.0035,0.0034,0.9333,0.05,1.0
+model,lower scores only,chair,0.0,-0.0022,0.0094,0.0082,0.9667,0.0333,1.0
+model,lower scores only,gap,-0.0478,-0.054,0.0102,0.012,0.9667,0.9833,0.0
+model,lower scores only,log_spread,-0.0024,-0.0006,0.0213,0.0209,0.9167,0.05,0.0
+model,wider spread only,position,-0.001,-0.0005,0.0073,0.0075,0.9833,0.0333,0.9833
+model,wider spread only,spread,0.0328,0.0299,0.004,0.0042,0.8333,1.0,0.1
+model,wider spread only,chair,0.0,-0.0019,0.007,0.0073,1.0,0.0,1.0
+model,wider spread only,gap,0.0318,0.0276,0.0103,0.0116,0.95,0.8167,0.0667
+model,wider spread only,log_spread,0.1834,0.179,0.0193,0.0209,0.9167,1.0,0.0
+model,stricter chair only,position,0.0016,-0.0007,0.0066,0.0067,0.9167,0.0667,1.0
+model,stricter chair only,spread,0.0005,-0.0002,0.0027,0.0032,0.95,0.0,1.0
+model,stricter chair only,chair,-0.0252,-0.0194,0.0055,0.0083,0.7167,0.7,0.8833
+model,stricter chair only,gap,-0.0231,-0.0203,0.0086,0.0114,0.9833,0.3833,0.2667
+model,stricter chair only,log_spread,0.0027,-0.0005,0.0175,0.0204,0.9667,0.0167,0.0
+model,all three,position,-0.0547,-0.0571,0.0075,0.0073,0.9333,1.0,0.0
+model,all three,spread,0.0288,0.0277,0.0044,0.0037,0.9167,1.0,0.2
+model,all three,chair,-0.0354,-0.0248,0.0078,0.0105,0.75,0.8167,0.15
+model,all three,gap,-0.0613,-0.0542,0.0112,0.0128,0.9,1.0,0.0
+model,all three,log_spread,0.179,0.1806,0.0232,0.0207,0.95,1.0,0.0
+model,"no difference, 10% group",position,-0.0005,0.0013,0.0095,0.0093,0.9333,0.0333,0.9
+model,"no difference, 10% group",spread,-0.0007,-0.001,0.005,0.0044,0.9333,0.1,1.0
+model,"no difference, 10% group",chair,0.0,-0.0037,0.0074,0.0082,0.9667,0.0333,0.9667
+model,"no difference, 10% group",gap,-0.0012,-0.0034,0.0135,0.0136,0.95,0.05,0.5667
+model,"no difference, 10% group",log_spread,-0.0037,-0.0068,0.0304,0.0271,0.9333,0.0833,0.0
