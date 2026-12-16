@@ -34,4 +34,45 @@ Author names on `<inproceedings>` records are mapped to canonical DBLP person ID
 
 ## OpenReview (Step 2)
 
-*(Pending resolution of OpenReview API authentication.)*
+- **Terms of Use checked:** `https://openreview.net/legal/terms` (last updated November 5, 2026). The OpenReview API is provided for programmatic search and download according to platform access rules; comments/reviews are licensed under CC BY 4.0 and metadata under CC0 1.0.
+- **Access and privacy controls:** Authenticated REST sessions (`api.openreview.net` for 2017–2023; `api2.openreview.net` for 2024–2027) at ≤1 request/second (`1.05s` minimum interval) with exponential backoff on HTTP 429/5xx. Every submission note, direct reply, and API v2 field with explicit `readers` is filtered to retain **only records readable by `"everyone"`** (`"everyone" in readers` and `"everyone" not in nonreaders`). Raw email addresses in legacy `authorids` are never written to `authorships.parquet` (only `~...` OpenReview profile IDs are retained).
+- **Download dates:** `2026-12-16` (UTC `2026-12-16T08:20Z`–`2026-12-16T08:47Z`).
+- **Collector:** `src/openreview_collect.py`
+- **Outputs (untracked under `data/`):**
+  - Raw public JSON batches per year under `data/raw/openreview/<year>/`
+  - `data/interim/papers.parquet` (98,724 submissions across 2017–2027)
+  - `data/interim/reviews.parquet` (337,244 official reviews across 2017–2027)
+  - `data/interim/authorships.parquet` (322,291 public paper–author pairs; 295,759 with OpenReview `~` profile IDs across 120,627 unique profile IDs; 1-indexed `author_position`)
+
+### Venue IDs and Invitations by Year
+
+| Year | API | Submission / Withdrawn / Desk-Rejected Invitations | Official Review Invitation Pattern | Meta-Review / Decision Invitation Pattern |
+|---|---|---|---|---|
+| 2017 | v1 | `ICLR.cc/2017/conference/-/submission` | `.../paper{N}/official/review` (excludes `.../public/review`) | `.../paper{N}/acceptance` |
+| 2018 | v1 | `ICLR.cc/2018/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` (0) | `.../-/Paper{N}/Official_Review` | `ICLR.cc/2018/Conference/-/Acceptance_Decision` |
+| 2019 | v1 | `ICLR.cc/2019/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` (0) | `.../-/Paper{N}/Official_Review` | `.../-/Paper{N}/Meta_Review` (holds final `recommendation`) |
+| 2020 | v1 | `ICLR.cc/2020/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` | `.../Paper{N}/-/Official_Review` | `.../Paper{N}/-/Decision` |
+| 2021 | v1 | `ICLR.cc/2021/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` | `.../Paper{N}/-/Official_Review` | `.../Paper{N}/-/Decision` |
+| 2022 | v1 | `ICLR.cc/2022/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` | `.../Paper{N}/-/Official_Review` | `.../Paper{N}/-/Decision` |
+| 2023 | v1 | `ICLR.cc/2023/Conference/-/Blind_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission` | `.../Paper{N}/-/Official_Review` | `.../Paper{N}/-/Decision` (includes metareview summary) |
+| 2024 | v2 | `ICLR.cc/2024/Conference/-/Submission` (final state via `content.venueid`: `Conference`, `Rejected_Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission`) | `.../Submission{N}/-/Official_Review` | `.../Submission{N}/-/Meta_Review`, `.../Submission{N}/-/Decision` |
+| 2025 | v2 | `ICLR.cc/2025/Conference/-/Submission` (final state via `content.venueid`) | `.../Submission{N}/-/Official_Review` | `.../Submission{N}/-/Meta_Review`, `.../Submission{N}/-/Decision` |
+| 2026 | v2 | `ICLR.cc/2026/Conference/-/Submission` (final state via `content.venueid`) | `.../Submission{N}/-/Official_Review` | `.../Submission{N}/-/Meta_Review`, `.../Submission{N}/-/Decision` |
+| 2027 | v2 | `ICLR.cc/2027/Conference/-/Submission` (active cycle as of 2026-12-16: `Submission`, `Withdrawn_Submission`, `Desk_Rejected_Submission`) | `.../Submission{N}/-/Official_Review` | Not yet released as of 2026-12-16 |
+
+### Year-Specific Schema and Data Notes
+
+- **Rating and sub-score forms:**
+  - 2017–2019, 2021: `rating` (1–10), `confidence` (1–5).
+  - 2020: `rating` (1–8), no numeric `confidence`; form records `experience_assessment`, `review_assessment:_thoroughness_in_paper_reading`, `review_assessment:_checking_correctness_of_experiments`, and `review_assessment:_checking_correctness_of_derivations_and_theory`.
+  - 2022–2023: overall score stored in `recommendation` (1–10), plus `confidence`, `correctness`, `technical_novelty_and_significance`, `empirical_novelty_and_significance`, and `flag_for_ethics_review`.
+  - 2024–2026: `rating` (1–10), `confidence` (1–5), `soundness`, `presentation`, `contribution`, and `flag_for_ethics_review`.
+  - 2027: `rating`, `confidence`, `soundness`, `presentation`, `informativeness`, and `flag_for_ethics_review`.
+  - All sub-scores are stored in dedicated columns plus `subscores_json`.
+- **Primary area:** Available in 2023 (`Please_choose_the_closest_area_that_your_submission_falls_into`) and 2024–2027 (`primary_area`); absent in 2017–2022.
+- **Edit history (`first_rating` vs `final_rating`):**
+  - API v1 `/references` exposes public initial creation snapshots for 2017–2023 (recording 238 rating changes in 2018 and 796 in 2019; 0 public pre-rebuttal changes exposed in 2017 and 2020–2023).
+  - API v2 `/notes/edits` only exposes the venue-level `/-/Edit` visibility-release record (with `rating=None`) to `"everyone"`, not reviewer revision edits; `first_rating` is populated only where `tmdate <= tcdate + 1000ms` (unmodified reviews).
+- **ICLR 2026 rating reset:** All 2026 papers and reviews carry `iclr2026_rating_reset_flag = True` to mark the November 2025 incident in which ratings were reset to pre-rebuttal values; values are recorded verbatim from the API without adjustment.
+- **ICLR 2027 status:** As of 2026-12-16, ICLR 2027 is in the active review/rebuttal phase (`33,001` active submissions marked `under_review` with anonymous authors; `7,511` withdrawn submissions with revealed structured author dicts including `username` and `fullname`; `2,250` desk-rejected submissions with hidden authors; `126,407` public official reviews).
+
