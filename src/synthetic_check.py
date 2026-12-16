@@ -105,6 +105,20 @@ def false_alarms(reps=400, boot=2000):
     print(m.round(4).to_string(index=False))
 
 
+def main_test(reps=400, boot=500):
+    """How often the 95% interval of the headline gap (2021-2025) excludes zero with equal groups,
+    and how often the 90% interval lies inside -3 to +3 points."""
+    temp = templates()
+    with ProcessPoolExecutor(WORKERS) as ex:
+        r = pd.concat(ex.map(one, [(temp, "split", "no difference", 2000 + i, boot) for i in range(reps)]))
+    r = r[r["quantity"] == "gap"]
+    m = pd.DataFrame([dict(reps=len(r), estimate=r["estimate"].mean(), sd=r["estimate"].std(), mean_se=r["se"].mean(),
+                           detected=((r["low"] > 0) | (r["high"] < 0)).mean(),
+                           within3=((r["low90"] > -.03) & (r["high90"] < .03)).mean())])
+    m.round(4).to_csv(RESULTS / "synthetic_check_main_test.csv", index=False)
+    print(m.round(4).to_string(index=False))
+
+
 def main(reps=60, boot=120):
     temp = templates()
     with ProcessPoolExecutor(WORKERS) as ex:
@@ -137,5 +151,7 @@ def main(reps=60, boot=120):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["false_alarms"]:
         false_alarms(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["main_test"]:
+        main_test(*map(int, sys.argv[2:]))
     else:
         main(*map(int, sys.argv[1:]))
