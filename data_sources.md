@@ -76,3 +76,14 @@ Author names on `<inproceedings>` records are mapped to canonical DBLP person ID
 - **ICLR 2026 rating reset:** All 2026 papers and reviews carry `iclr2026_rating_reset_flag = True` to mark the November 2025 incident in which ratings were reset to pre-rebuttal values; values are recorded verbatim from the API without adjustment.
 - **ICLR 2027 status:** As of 2026-12-16, ICLR 2027 is in the active review/rebuttal phase (`33,001` active submissions marked `under_review` with anonymous authors; `7,511` withdrawn submissions with revealed structured author dicts including `username` and `fullname`; `2,250` desk-rejected submissions with hidden authors; `126,407` public official reviews).
 
+## OpenReview Profiles (Step 3)
+
+- **Endpoint:** `POST https://api2.openreview.net/profiles/search` (`{"ids": [...]}` in batches of 500 at ≤1 request/second).
+- **Download date:** `2026-12-16` (`2026-12-16T08:54Z`–`2026-12-16T09:00Z`).
+- **Privacy and public-only filtering:** Only profiles with `"everyone"` in `readers` and not in `nonreaders` are kept (8,483 non-public/inactive records filtered out). Any email fields are reduced to unique lowercase domains only before saving; full email addresses, `dobTimestamp`, and private fields are never saved to disk.
+- **Collector:** `src/openreview_profiles.py`
+- **Outputs (untracked under `data/`):**
+  - Sanitized raw batches under `data/raw/profiles/`
+  - `data/interim/profiles.parquet`: `110,404` canonical public profiles covering `111,997` of `120,627` unique requested OpenReview profile IDs (`92.8%`; accounting for merged alias usernames), with `48,752` (`44.2%`) listing a DBLP URL and `110,117` (`99.7%`) containing career history entries.
+
+
