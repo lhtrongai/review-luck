@@ -1,6 +1,6 @@
 # Pre-registration draft: decision flip probability for first-time and experienced authors at ICLR, 2017-2027
 
-Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan. To be revised again after the prior-art sweep and when the dataset's coverage counts are in; not final before both. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
+Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan and a literature sweep. To be revised once more when the dataset's coverage counts are in; not final before that. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
 
 ## 1. Study information
 
@@ -131,7 +131,7 @@ The code was run on made-up papers with known differences. Numbers of papers and
 | All three | -1.9 | -2.5 | 95% | 90% | -6.1 | -5.4 | 90% | 100% |
 | No difference, 10% of papers in group 1 | 0.2 | -0.1 | 93% | 8% | -0.1 | -0.3 | 95% | 5% |
 
-- **What can be detected in 2021-2025.** The standard error of the gap is about 0.7 points with 20% of papers in group 1 and 0.9 points with 10%, so a true gap of about 2 to 2.5 points is found 80% of the time.
+- **What can be detected in 2021-2025.** The standard error of the gap is about 0.7 points with 20% of papers in group 1 and 0.9 points with 10%, so a true gap of about 2 to 2.5 points is found 80% of the time. In the cycle before ICLR 2027, 8.7% of submissions had no author with an accepted paper at any of 24 venues (arXiv 2608.01476), so the 10% figures are the ones to plan with until the real shares are known.
 - **"Similar".** With no true difference, the 90% interval lay inside -3 to +3 points, so "similar" could be claimed, in 98% of datasets for 2021-2025 (95% with a 10% group), and in 83% for 2017-2020 (57% with a 10% group). "Similar" is therefore claimed for 2021-2025 only.
 - **H2.** A spread ratio of 1.2 was found in every dataset, with estimates of 1.20; false alarms 2% to 8%.
 - **H3 without controls.** A stricter rule (5.5 points lower acceptance) was found in every dataset. If first-time papers are only weaker on average, noisy scores and a chair who knows the true quality would create a gap of 5.1 points, which is why that number is printed next to H3.
@@ -152,7 +152,7 @@ Read before registration:
 - Stelmakh, Shah and Singh 2019: false bias in matched-score tests when scores are noisy.
 - Chen et al. 2024; Tran et al. 2020; Jung et al. 2025, arXiv 2509.25701; Arbuzov, Bei and Mosbacker 2026, arXiv 2611.40199; Tomkins et al. 2017.
 
-Named by the independent checks, to be read before posting:
+Named by the independent checks or the literature sweep, to be read before posting:
 
 - Zhao et al. 2026, arXiv 2609.11983: ICLR 2026 ratings and author reputation.
 - Zhang et al. 2022, arXiv 2211.06398: acceptance at the same score by citation reputation, ICLR 2017-2022.
@@ -160,6 +160,11 @@ Named by the independent checks, to be read before posting:
 - Arbuzov, Mosbacker and Bei 2026, arXiv 2611.01076: simulation of the ICLR 2027 submission limit.
 - Kargaran et al. 2025, arXiv 2511.15462: rebuttals and reviewer disagreement.
 - Jie, Chu and Wang 2026, Research Square 10069566: career stage, affiliation and ICLR outcomes.
+- Xing and Brian 2026, arXiv 2608.01476: share of ICLR submissions and authors without an accepted paper.
+- Manzoor and Shah 2021, arXiv 2010.15300: ICLR ratings by author country, 2017 to 2018.
+- Bharadhwaj et al. 2020, arXiv 2007.00177, and Elazar et al. 2024, arXiv 2306.13891: preprints and ICLR acceptance by author citations.
+
+The sweep (51 works opened, 16 December 2026) found no study that reports flip probability by author group, or reviewer spread or acceptance at the same score by earlier publication history. It is repeated before the paper is written.
 
 ## 9. Ethics and sharing
 
