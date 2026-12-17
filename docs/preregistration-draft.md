@@ -85,7 +85,7 @@ Decided papers with at least 4 scores in 2021-2025 under these definitions:
 
 | Definition | Group 1 | Compared with | Unknown |
 |---|---|---|---|
-| First author has no earlier paper | 9,086 | 9,335 | 1,199 |
+| First author has no earlier paper | 9,086 | 8,335 | 1,199 |
 | Most experienced author has 0 / 1-2 / 3-9 papers | 1,642 / 1,962 / 4,351 | 9,424 with 10 or more | 1,241 |
 | All authors are students | 125 | 17,597 | 898 |
 | No earlier ICLR submission (2022-2025) | 2,457 | 13,772 | 304 |
@@ -127,7 +127,7 @@ The log ratio of reviewer spread, first-time to experienced, from the ordered pr
 
 Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (below), primary area (2023 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
 
-Prestige of a paper is that of its most prestigious author, from the institution on the OpenReview profile for the submission year: **top 25** (the 25 highest ranked institutions of CSRankings, all areas, world, 2016-2026, read on 17 December 2026), then **industry** (a list of 43 companies, the ones with the most authorships at ICLR 2021-2026), then **other**. The lists are in the code. A top 25 limited to the AI areas is used as a check.
+Prestige of a paper is that of its most prestigious author, from the institution on the OpenReview profile for the submission year: **top 25** (the 25 highest ranked institutions of CSRankings, all areas, world, 2016-2026, read on 17 December 2026), then **industry** (a list of 45 company web domains, the ones with the most authorships at ICLR 2021-2026), then **other**. The lists are in the code. A top 25 limited to the AI areas is used as a check.
 
 | 2021-2025 | Top 25 | Industry | Other | Unknown |
 |---|---|---|---|---|
