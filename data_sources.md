@@ -86,4 +86,21 @@ Author names on `<inproceedings>` records are mapped to canonical DBLP person ID
   - Sanitized raw batches under `data/raw/profiles/`
   - `data/interim/profiles.parquet`: `110,404` canonical public profiles covering `111,997` of `120,627` unique requested OpenReview profile IDs (`92.8%`; accounting for merged alias usernames), with `48,752` (`44.2%`) listing a DBLP URL and `110,117` (`99.7%`) containing career history entries.
 
+## arXiv Metadata via OAI-PMH (TASK-02 Step 1)
+
+- **Documentation and Terms of Use checked (`2026-12-17`):**
+  - Bulk metadata access / OAI-PMH documentation: `https://info.arxiv.org/help/oa/index.html` and `https://info.arxiv.org/help/bulk_data.html`
+  - API Terms of Use: `https://info.arxiv.org/help/api/tou.html`
+  - Metadata harvesting policy: `https://info.arxiv.org/help/oa/metadataPolicy.html`
+- **OAI-PMH base URL:** `https://oaipmh.arxiv.org/oai` (OAI-PMH v2.0; updated from `http://export.arxiv.org/oai2` in March 2025).
+- **Metadata format:** `arXiv` (exposes `<created>` as the date of the first version, `<updated>`, separated author names, `<title>`, `<categories>`, and `<abstract>`).
+- **Published rate limit:** No more than 1 request every 3 seconds, limited to a single connection at a time across all machines under the harvester's control (enforced in `src/arxiv_harvest.py` via a single `requests.Session`, ≥3.1s minimum start-to-start interval, ≥0.5s post-response gap, and `Retry-After` / exponential backoff on HTTP 429/5xx).
+- **License:** Descriptive metadata about arXiv e-prints obtained via OAI-PMH is made available under the **Creative Commons Universal (CC0 1.0) Public Domain Declaration** (metadata may be reused in non-commercial and commercial systems; full-text e-prints remain subject to separate copyright/distribution licenses and are not harvested).
+- **Harvest scope:** Sets `cs`, `stat`, `eess`, `math`, `physics`, and `q-bio`, datestamps `from=2016-01-01` to `until=2026-12-17`, no login (harvested `2026-12-17T00:44Z`–`2026-12-17T06:02Z`; parsed `2026-12-17T06:17Z`).
+- **Harvester:** `src/arxiv_harvest.py` (resumable via per-set `state.json` resumption tokens with datestamp fallback on daily token expiry).
+- **Outputs (untracked under `data/`):**
+  - Compressed raw OAI-PMH XML responses under `data/raw/arxiv/<set>/page_*.xml.gz` (`2,180` pages total: `cs` 770 pages / `1,000,822` raw; `stat` 107 / `138,272`; `eess` 113 / `145,901`; `math` 456 / `592,342`; `physics` 701 / `911,161`; `q-bio` 33 / `41,686`)
+  - `data/interim/arxiv.parquet`: `2,306,791` unique arXiv records (`2,830,184` raw records; `523,393` cross-set duplicates dropped by `arxiv_id`)
+
+
 
