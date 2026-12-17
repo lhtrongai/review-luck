@@ -55,13 +55,13 @@ The data are public and existed before this registration. What I have seen:
 | 2018 | 217 | 649 | 56 | 25.1% |
 | 2019 | 266 | 1,031 | 126 | 20.5% |
 | 2020 | 389 | 1,644 | 180 | 19.1% |
-| 2021 | 273 | 1,755 | 59 | 13.5% |
-| 2022 | 258 | 1,823 | 44 | 12.4% |
-| 2023 | 240 | 2,381 | 52 | 9.2% |
-| 2024 | 366 | 3,887 | 90 | 8.6% |
-| 2025 | 505 | 6,745 | 142 | 7.0% |
-| **2021-2025** | **1,642** | **16,591** | **387** | **9.0%** |
-| 2026 | 866 | 10,525 | 298 | 7.6% |
+| 2021 | 273 | 1,750 | 64 | 13.5% |
+| 2022 | 258 | 1,820 | 47 | 12.4% |
+| 2023 | 240 | 2,376 | 57 | 9.2% |
+| 2024 | 363 | 3,876 | 104 | 8.6% |
+| 2025 | 502 | 6,733 | 157 | 6.9% |
+| **2021-2025** | **1,636** | **16,555** | **429** | **9.0%** |
+| 2026 | 860 | 10,498 | 331 | 7.6% |
 
 ICLR 2027 has no decisions yet, and the authors of papers under review are hidden. Its part of the analysis is run when both are public.
 
@@ -69,7 +69,7 @@ ICLR 2027 has no decisions yet, and the authors of papers under review are hidde
 
 **Group (main definition).** First-time paper: no author has a main-track ICLR, NeurIPS or ICML paper published before. DBLP gives only the year, so "before" means a conference year earlier than the ICLR year. Experienced paper: at least one author has one.
 
-**How an author's history is found.** The label must not depend on the decision on the paper itself. Accepted papers are listed in DBLP and rejected ones are not, so the title of the paper under study is never used to find its authors. An author is matched through the DBLP page named on the OpenReview profile, through earlier accepted ICLR papers of the same profile, and through every DBLP person with the same name. If several DBLP persons share the name and only some have an earlier paper, the author is unknown. A paper is experienced if any author is, first-time if all authors are new, and unknown otherwise.
+**How an author's history is found.** The label must not depend on the decision on the paper itself. Accepted papers are listed in DBLP and rejected ones are not, so the title of the paper under study is never used to find its authors. An author is matched through the DBLP page named on the OpenReview profile, through earlier accepted ICLR papers of the same profile, and through every DBLP person with the same name. A profile link to a page that DBLP has split into several persons with one name is not trusted, and all persons with that name are considered. If several DBLP persons share the name and only some have an earlier paper, the author is unknown. A paper is experienced if any author is, first-time if all authors are new, and unknown otherwise.
 
 Check on authors whose DBLP identity is known from the title of an accepted paper and who have no DBLP page on their profile: in 2021-2026, 1.1% of those with an earlier paper are labelled new and 0.9% of those without one are labelled experienced (2017-2020: 5.5% and 0.04%).
 
@@ -85,11 +85,11 @@ Decided papers with at least 4 scores in 2021-2025 under these definitions:
 
 | Definition | Group 1 | Compared with | Unknown |
 |---|---|---|---|
-| First author has no earlier paper | 9,086 | 8,335 | 1,199 |
-| Most experienced author has 0 / 1-2 / 3-9 papers | 1,642 / 1,962 / 4,351 | 9,424 with 10 or more | 1,241 |
+| First author has no earlier paper | 9,041 | 8,257 | 1,322 |
+| Most experienced author has 0 / 1-2 / 3-9 papers | 1,636 / 1,928 / 4,280 | 9,327 with 10 or more | 1,449 |
 | All authors are students | 125 | 17,597 | 898 |
 | No earlier ICLR submission (2022-2025) | 2,457 | 13,772 | 304 |
-| Last NeurIPS not counted | 1,860 | 16,326 | 434 |
+| Last NeurIPS not counted | 1,852 | 16,284 | 484 |
 
 Only 125 papers have students as their only authors, so that result will have a wide interval and is reported for completeness.
 
@@ -132,8 +132,8 @@ Prestige of a paper is that of its most prestigious author, from the institution
 
 | 2021-2025 | Top 25 | Industry | Other | Unknown |
 |---|---|---|---|---|
-| First-time | 221 | 122 | 1,222 | 77 |
-| Experienced | 7,242 | 3,234 | 6,048 | 67 |
+| First-time | 221 | 122 | 1,216 | 77 |
+| Experienced | 7,228 | 3,229 | 6,031 | 67 |
 
 Preprint before review: the first arXiv version is dated before the day of the paper's first official review. Papers are matched to arXiv by title, authors and abstract in the same way for all papers, without using decisions. A paper whose title changed may be missed, and the title on OpenReview can be the final one for accepted papers, so the match rate is reported.
 
@@ -161,7 +161,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 5. Within each prestige group; with exactly 4 reviews and with 5 or more; and with experienced papers weighted to the primary areas of first-time papers of the same year (2023-2025).
 6. Bootstrap over last authors instead of papers.
 7. Leaving out one year at a time.
-8. Wrong links: 185 linked authorships drawn at random were checked against co-authors, titles and careers in DBLP and OpenReview (180 right, 2 wrong, 3 unclear), and the author rechecks 20 of them. From these, the share of papers put in the wrong group is estimated, and group labels are changed at random at that rate.
+8. Wrong links: 185 linked authorships drawn at random were checked against co-authors, titles and careers in DBLP and OpenReview (180 right, 2 wrong, 3 unclear). The author rechecked 20 of them and reached the same answer on all 20 (19 right, 1 wrong). Some DBLP pages mix papers of people with one name, so an author can be given an earlier paper of someone else; this mostly moves new authors into the much larger experienced group. As a test, the group labels of 2% of papers are changed at random.
 
 **Year-to-year patterns (secondary, descriptive).** The group gap in 2017 (single-blind) and 2018 (double-blind), and in 2025, 2026 and 2027 (reciprocal-reviewer rule in 2027). Other things changed in the same years, there is no control venue, and the 2027 rule counts papers at many more venues than the three used here, so no policy effect is claimed. I expect the 2017-2018 intervals to be wide.
 
@@ -169,7 +169,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 
 The code was run on made-up papers with known differences. Numbers of papers and reviews, score scales and decision rules came from all real ICLR papers of each year together, and the group label was random. Real group labels were used only to count papers.
 
-60 made-up datasets per case, 120 bootstrap samples each. The share of papers in group 1 is the real share of first-time papers of each year (section 3). Gaps in percentage points. "Detected" means that the 95% interval excludes zero.
+60 made-up datasets per case, 120 bootstrap samples each. The share of papers in group 1 is the real share of first-time papers of each year, before a last correction to the labels that moved 6 of 1,642 first-time papers to unknown. Gaps in percentage points. "Detected" means that the 95% interval excludes zero.
 
 | Case | Split-half 2021-2025: true gap | mean estimate | interval covers truth | detected | Simulated pairs 2017-2020: true gap | mean estimate | interval covers truth | detected |
 |---|---|---|---|---|---|---|---|---|

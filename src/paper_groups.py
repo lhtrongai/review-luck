@@ -5,7 +5,8 @@ accepted paper to find its authors in DBLP, which is only possible for accepted 
 route is not used here. It serves as an independent check instead.
 
 An author counts as
-  experienced: the DBLP person named on the profile, every DBLP person with the author's name, or
+  experienced: the DBLP person named on the profile (if that page names one person, otherwise every
+               DBLP person with the author's name), or
                an earlier accepted ICLR paper of the same profile shows a main-track paper at
                ICLR, NeurIPS or ICML with a year before the year of the ICLR edition;
   new:         no DBLP person the author could be has such a paper (or the name is not in DBLP);
@@ -44,14 +45,17 @@ def paper_years(pubs, neurips_delay=0):
 
 
 def persons_by_name(needed):
-    """Normalized name -> every DBLP person with that name."""
-    out = defaultdict(set)
+    """Normalized name -> every DBLP person with that name, and the pages that name one person. DBLP
+    splits a shared name into pages ending in -1, -2 and so on; the page without a number then holds
+    papers of nobody in particular, and an older profile link can still point to it."""
+    out, pages = defaultdict(set), set()
     for batch in pq.ParquetFile(INTERIM + "dblp_persons.parquet").iter_batches(
             100_000, columns=["dblp_pid", "all_names"]):
         for pid, names in zip(batch.column(0).to_pylist(), batch.column(1).to_pylist()):
+            pages.add(pid)
             for n in {norm_person_name(n) for n in names} & needed:
                 out[n].add(pid)
-    return out
+    return out, pages - {p.rsplit("-", 1)[0] for p in pages if "-" in p}
 
 
 def author_status(few, many):
@@ -80,7 +84,7 @@ def main():
     variants = {p: {norm_person_name(n) for n in (v if v is not None else [])} - {""}
                 for p, v in zip(profiles["profile_id"], profiles["name_variants"])}
     links["name"] = links["author_name"].map(norm_person_name)
-    people = persons_by_name(set(links["name"]) | set().union(*variants.values()))
+    people, single = persons_by_name(set(links["name"]) | set().union(*variants.values()))
 
     # Accepted ICLR papers of the same profile in earlier years
     accepted = papers.loc[papers["status"].str.startswith("accepted"), "paper_id"]
@@ -90,10 +94,10 @@ def main():
     rows = []
     for r in links.itertuples(index=False):
         own = bisect_left(iclr.get(r.canonical_profile_id, []), r.year)
-        if r.link_method == "a_profile_dblp_url" and r.link_confidence == "high":
+        if r.link_method == "a_profile_dblp_url" and r.link_confidence == "high" and r.dblp_pid in single:
             pids = {r.dblp_pid}
         else:
-            pids = set().union(*(people.get(n, ()) for n in {r.name} | variants.get(r.canonical_profile_id, set())))
+            pids = set({r.dblp_pid} if r.link_method == "a_profile_dblp_url" else ()).union(*(people.get(n, ()) for n in {r.name} | variants.get(r.canonical_profile_id, set())))
         for history in (years, delayed):
             n = [bisect_left(history.get(p, []), r.year) for p in pids] or [0]
             rows += [max(own, min(n)), max(own, max(n))]
