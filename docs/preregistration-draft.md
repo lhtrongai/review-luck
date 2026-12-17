@@ -35,7 +35,7 @@ The data are public and existed before this registration. What I have seen:
 - **Papers, reviews, decisions:** all ICLR 2017-2027 submissions on OpenReview: scores, confidence, decisions, withdrawn and desk-rejected status, primary area (2023 on).
 - **Scores:** official reviews only. In 2017, 22 papers also carry a score from a public comment, which the dataset behind Huang (2026) counts as a review; it is not counted here.
 - **Author histories:** DBLP XML dump of 15 December 2026, main-track papers at ICLR, NeurIPS and ICML (from 2022 the NeurIPS volume may also hold datasets and benchmarks papers); OpenReview profiles for career stage and institution.
-- **Still to be collected:** whether a public preprint existed before the reviews were due (arXiv). The control that needs it is marked below.
+- **Preprints:** arXiv metadata harvested on 17 December 2026 (2,306,791 records), with the date of the first version.
 
 **Papers used.**
 
@@ -135,7 +135,7 @@ Prestige of a paper is that of its most prestigious author, from the institution
 | First-time | 221 | 122 | 1,216 | 77 |
 | Experienced | 7,228 | 3,229 | 6,031 | 67 |
 
-Preprint before review: the first arXiv version is dated before the day of the paper's first official review. Papers are matched to arXiv by title, authors and abstract in the same way for all papers, without using decisions. A paper whose title changed may be missed, and the title on OpenReview can be the final one for accepted papers, so the match rate is reported.
+Preprint before review: the first arXiv version is dated before the day of the paper's first official review. Papers are matched to arXiv by title, authors and abstract in the same way for all papers, without using decisions. A paper whose title changed may be missed, and the title on OpenReview can be the final one for accepted papers, so the match rate is reported. An arXiv version is found for 56% to 60% of submissions in each year of 2021-2025, and 29% to 37% have one dated before the first review. In 100 papers drawn at random, all 60 matches agree in title or abstract and in authors; of the 21 papers with visible authors and no match, about 5 seem to have a preprint under a changed title, so some papers counted as "no" had one.
 
 Within the top 25 and industry there are few first-time papers, so a gap inside those groups can only be seen if it is large (section 7).
 

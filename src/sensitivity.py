@@ -222,7 +222,7 @@ def run(d, boot=2000, label_error=.02):
     # H3 with the same choices
     rows = []
     ranked = main[main["prestige"] != "unknown"]
-    h3 = {"with prestige only": (ranked, ("prestige",)), "with preprint only": (main, ("preprint",)),
+    h3 = {"with prestige only": (ranked, ("prestige",)), "with AI ranking only": (ranked, ("prestige_ai",)), "with preprint only": (main, ("preprint",)),
           "with area only, 2023-2025": (main[main["year"].isin(area_years)], ("primary_area",)),
           **{f"within prestige: {k}": (main[main["prestige"] == k], ()) for k in ["top25", "industry", "other"]},
           "withdrawn papers counted as rejected": (known[~known["desk_rejected"]], ())}

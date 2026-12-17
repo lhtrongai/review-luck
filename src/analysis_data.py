@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 import dataset
-from prestige import paper_prestige
+from prestige import AI_TOP25, paper_prestige
 
 MAIN = [2021, 2022, 2023, 2024, 2025]
 REGISTRATION = Path("docs/osf-registration.txt")
@@ -26,10 +26,11 @@ def covariates(d):
     a = a.sort_values("author_position").groupby("paper_id").tail(1)
     a["last_author"] = a["canonical_profile_id"].fillna(a["author_name"])
     d = d.merge(p, on="paper_id").merge(a[["paper_id", "last_author"]], on="paper_id", how="left").join(
-        paper_prestige(), on="paper_id")
+        paper_prestige(), on="paper_id").join(paper_prestige(AI_TOP25).rename("prestige_ai"), on="paper_id")
     d["last_author"] = d["last_author"].fillna(d["paper_id"])
     d["primary_area"] = d["primary_area"].replace("", np.nan).fillna("none")
     d["prestige"] = d["prestige"].fillna("unknown")
+    d["prestige_ai"] = d["prestige_ai"].fillna("unknown")
     d["authors"] = pd.cut(d["n_authors"], [-1, 2, 4, 6, 10**4], labels=["1-2", "3-4", "5-6", "7 or more"]).astype(str)
     d["desk_rejected"] = d["status"].eq("desk_rejected")
     d["preprint"] = preprint(d["paper_id"])
