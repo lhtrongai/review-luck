@@ -28,7 +28,9 @@ The question is whether the chance that a decision would change with other revie
 | `paper_groups.py`, `prestige.py` | group and institution labels, made without using decisions |
 | `flip_analysis.py` | flip probability by group and its three parts |
 | `matched_scores.py` | acceptance at the same scores |
-| `sensitivity.py` | sensitivity analyses |
+| `analysis_data.py` | puts papers, labels and covariates together; real labels are locked until the plan is registered |
+| `main_analysis.py` | the main analysis |
+| `sensitivity.py` | sensitivity analyses and features of stable papers |
 | `synthetic_check.py` | all of the above on made-up papers with known differences |
 
 `shared/iclr_scores_2017_2026.csv` holds the year, status and review scores of each paper, with no paper ID, title or author. It is enough for the tests on made-up data:

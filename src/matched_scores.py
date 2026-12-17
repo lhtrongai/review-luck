@@ -10,10 +10,11 @@ noise_only_gap(): the gap this regression would report if the chair ignored the 
 import numpy as np
 import pandas as pd
 
-from flip_analysis import fit_scores, logistic, summarise, unpack
+from flip_analysis import dummies, fit_scores, logistic, summarise, unpack
 
 
 def matched_gap(decided, controls=(), boot=500, seed=0):
+    """Estimate, 95% interval and standard error."""
     d = summarise(decided)
     cols = [d["group"].to_numpy(float)]
     for y in sorted(d["year"].unique()):
@@ -21,13 +22,13 @@ def matched_gap(decided, controls=(), boot=500, seed=0):
         m = d["mean"].to_numpy() - d.loc[d["year"] == y, "mean"].mean()
         cols += [i, i * m, i * m ** 2, i * d["sd"].to_numpy()]
     if controls:
-        cols += list(pd.get_dummies(d[list(controls)].astype("category"), drop_first=True).to_numpy(float).T)
+        cols += list(dummies(d, controls).T)
     X, y, g = np.column_stack(cols), d["accepted"].to_numpy(float), d["group"].to_numpy(bool)
 
-    first = logistic(X, y)
+    first = logistic(X, y, ridge=1e-3)
 
     def effect(w):
-        b = logistic(X, y, w, start=first)
+        b = logistic(X, y, w, ridge=1e-3, start=first)
         on = X[g] @ b
         p = lambda z: 1 / (1 + np.exp(-np.clip(z, -35, 35)))
         return np.average(p(on) - p(on - b[0]), weights=w[g])
@@ -35,7 +36,7 @@ def matched_gap(decided, controls=(), boot=500, seed=0):
     rng = np.random.default_rng(seed)
     n = len(d)
     sims = [effect(np.bincount(rng.integers(0, n, n), minlength=n).astype(float)) for _ in range(boot)]
-    return effect(np.ones(n)), *np.percentile(sims, [2.5, 97.5])
+    return effect(np.ones(n)), *np.percentile(sims, [2.5, 97.5]), np.std(sims)
 
 
 def noise_only_gap(papers, reps=20, seed=0):

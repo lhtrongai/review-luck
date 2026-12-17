@@ -89,7 +89,7 @@ def matched(job):
     temp, scenario, rep, boot = job
     rng = np.random.default_rng([SEED, rep, 7, list(SCENARIOS).index(scenario)])
     d = make(temp, MAIN, scenario, rng)
-    est, low, high = matched_gap(d, boot=boot)
+    est, low, high, _ = matched_gap(d, boot=boot)
     return dict(scenario=scenario, estimate=est, detected=low > 0 or high < 0,
                 noise_only=noise_only_gap(d, 2) if rep < 4 else np.nan)
 
@@ -156,7 +156,7 @@ def with_prestige(job):
     d["accepted"] = rng.random(len(d)) < 1 / (1 + np.exp(-z))
     out = dict(shift=shift)
     for name, controls in (("without control", ()), ("with prestige", ("prestige",))):
-        est, low, high = matched_gap(d, controls, boot=boot)
+        est, low, high, _ = matched_gap(d, controls, boot=boot)
         out |= {f"{name}, estimate": est, f"{name}, detected": low > 0 or high < 0}
     for k in sizes.columns:
         out[f"within {k}, estimate"] = matched_gap(d[d["prestige"] == k], boot=2)[0]

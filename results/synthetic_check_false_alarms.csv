@@ -1,2 +1,2 @@
 scenario,reps,estimate,sd,detected
-no difference,400,-0.0,0.0061,0.0425
+no difference,400,0.0,0.0068,0.05

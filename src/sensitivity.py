@@ -3,32 +3,18 @@
 Every analysis changes one thing and then runs the same estimator. flip_gap() takes one row per
 paper with columns year, scores, group, accepted, decided, and the columns named in `extra`.
 
-Real group labels are loaded only by real_papers(), which stops unless the registration has been
-posted and its address saved in docs/osf-registration.txt. Run without arguments, this file uses
-random labels.
+levels() gives the flip probability of each group at every level of a feature (H4).
+Labels are random unless the first argument is "real" (see analysis_data.py).
 """
 import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import dataset
-from flip_analysis import all_splits, logistic, pool, score_bands, shapley, summarise, table
+from analysis_data import MAIN, random_labels, real_papers
+from flip_analysis import MIN_CELL, all_splits, dummies, logistic, pool, score_bands, shapley, summarise, table
 from matched_scores import matched_gap
-
-MAIN = [2021, 2022, 2023, 2024, 2025]
-REGISTRATION = Path("docs/osf-registration.txt")
-
-
-def dummies(d, columns):
-    """Indicator columns, without the most frequent level of each variable."""
-    out = []
-    for c in columns:
-        v = d[c].astype(str)
-        for level in v.value_counts().index[1:]:
-            out.append((v == level).to_numpy(float))
-    return np.column_stack(out) if out else np.zeros((len(d), 0))
 
 
 class Year:
@@ -53,17 +39,22 @@ class Year:
         g = self.group_all * with_group
         return np.column_stack([np.ones(len(self.d)), self.base, g, self.extra])[self.decided]
 
-    def gap(self, b, w):
-        """b: intercept, mean, sd, group, extra columns."""
-        s, v = self.s, w[self.enough]
+    def flips(self, b):
+        """Flip rate of every paper under the rule of group 0 and of group 1."""
+        s = self.s
         shift = (b[0] + self.extra[self.enough] @ b[4:])[self.paper]
         z1, z2 = (shift + b[1] * s[:, i] + b[2] * s[:, i + 1] for i in (1, 3))
-        bands = self.band.max() + 1
-        share, flip = {}, {}
+        flip = {}
         for r in (0, 1):
             differ = (z1 + r * b[3] >= 0) != (z2 + r * b[3] >= 0)
-            flip[r] = np.bincount(self.paper, differ * s[:, 5], len(v))
-        rate = {}
+            flip[r] = np.bincount(self.paper, differ * s[:, 5], len(self.group))
+        return flip
+
+    def gap(self, b, w):
+        """b: intercept, mean, sd, group, extra columns."""
+        v, flip = w[self.enough], self.flips(b)
+        bands = self.band.max() + 1
+        share, rate = {}, {}
         for g in (0, 1):
             sel = np.where(self.group == g, v, 0.0)
             if g == 0 and self.mix is not None:  # give group 0 the mix of group 1
@@ -146,46 +137,34 @@ DEFINITIONS = {  # column of paper_groups.parquet, value of group 1, value of gr
 }
 
 
-def random_labels(seed=20261217):
-    """All papers with the covariates, and labels drawn at random with the real yearly sizes."""
-    d = covariates(dataset.load())
-    d = d[d["year"].isin(MAIN)].reset_index(drop=True)
-    sizes = pd.read_csv("results/other_definition_sizes.csv").melt(["definition", "value"], var_name="year", value_name="papers")
+def levels(papers, features, years=MAIN, boot=2000, seed=0):
+    """Flip probability by group and level of each feature, over all papers of the years. Levels with
+    fewer than MIN_CELL papers in either group are left out."""
+    parts = [Year(papers[papers["year"] == y]) for y in years]
+    table_ = pd.concat([m.d[m.enough] for m in parts], ignore_index=True)
+    keys = []
+    for f in features:
+        v = table_[f].astype(str)
+        keys += [(f, level, g, ((v == level) & (table_["group"] == g)).to_numpy())
+                 for level in sorted(v.unique()) if level != "none" for g in (1, 0)]
+    enough = pd.Series({(f, level, g): i.sum() for f, level, g, i in keys}).groupby(level=[0, 1]).min() >= MIN_CELL
+    keys = [k for k in keys if enough[k[:2]]]
+    start = [logistic(m.rule_rows(True), m.y[m.decided], ridge=1e-3) for m in parts]
+
+    def estimate(weights):
+        flip = []
+        for m, w, b in zip(parts, weights, start):
+            f = m.flips(logistic(m.rule_rows(True), m.y[m.decided], w[m.decided], ridge=1e-3, start=b))
+            flip.append(np.where(m.group == 1, f[1], f[0]))
+        flip, w = np.concatenate(flip), np.concatenate([w[m.enough] for m, w in zip(parts, weights)])
+        return [(w[i] @ flip[i]) / max(w[i].sum(), 1e-9) for *_, i in keys]
+
     rng = np.random.default_rng(seed)
-    for name, t in sizes.groupby("definition"):
-        column = "label" if name == "group" else name
-        for y, x in t[t["year"].astype(int).isin(MAIN)].groupby("year"):
-            i = d["year"] == int(y)
-            d.loc[i, column] = rng.choice(x["value"], i.sum(), p=x["papers"] / x["papers"].sum())
-    d["group"] = (d["label"] == "first_time").astype(int)
-    return d
-
-
-def real_papers():
-    if not REGISTRATION.exists():
-        raise SystemExit("The registration is not posted yet (docs/osf-registration.txt is missing).")
-    g = pd.read_parquet("data/processed/paper_groups.parquet").rename(columns={"group": "label"}).drop(columns="year")
-    d = covariates(dataset.load())
-    d = d[d["year"].isin(MAIN)].merge(g, on="paper_id")
-    d["group"] = (d["label"] == "first_time").astype(int)
-    return d
-
-
-def covariates(d):
-    """Primary area, prestige and last author. No score or decision is used."""
-    from prestige import paper_prestige
-    p = pd.read_parquet(dataset.PAPERS, columns=["paper_id", "primary_area", "status"])
-    a = pd.read_parquet("data/interim/author_links.parquet",
-                        columns=["paper_id", "author_position", "canonical_profile_id", "author_name"])
-    a = a.sort_values("author_position").groupby("paper_id").tail(1)
-    a["last_author"] = a["canonical_profile_id"].fillna(a["author_name"])
-    d = d.merge(p[["paper_id", "primary_area"]], on="paper_id").merge(
-        a[["paper_id", "last_author"]], on="paper_id", how="left").join(paper_prestige(), on="paper_id")
-    d["last_author"] = d["last_author"].fillna(d["paper_id"])
-    d["primary_area"] = d["primary_area"].replace("", np.nan).fillna("none")
-    d["desk_rejected"] = d["status"].eq("desk_rejected")
-    d["prestige"] = d["prestige"].fillna("unknown")
-    return d
+    sims = [estimate([np.bincount(rng.integers(0, len(m.d), len(m.d)), minlength=len(m.d)).astype(float) for m in parts])
+            for _ in range(boot)]
+    low, high = np.percentile(sims, [2.5, 97.5], axis=0)
+    out = pd.DataFrame([k[:3] + (int(k[3].sum()),) for k in keys], columns=["feature", "level", "group", "papers"])
+    return out.assign(flip=estimate([np.ones(len(m.d)) for m in parts]), low=low, high=high)
 
 
 def confident_scores(d):
@@ -198,7 +177,8 @@ def confident_scores(d):
 
 def run(d, boot=2000, label_error=.02):
     """d: all papers with scores in 2021-2025, with label = first_time, experienced or unknown."""
-    known = d[d["label"] != "unknown"]
+    d = d[d["year"].isin(MAIN)]
+    known = d[d["label"].isin(["first_time", "experienced"])]
     main = known[known["decided"]]
     area_years = [2023, 2024, 2025]
     rng = np.random.default_rng(1)
@@ -213,7 +193,6 @@ def run(d, boot=2000, label_error=.02):
 
     add("main analysis", main)
     add("one rule for all years", main, pooled_rule=True)
-    add("rule without the group", main, with_group=False)
     add("rule with primary area, 2023-2025", main, years=area_years, extra=("primary_area",))
     add("rule with prestige", main[main["prestige"] != "unknown"], extra=("prestige",))
     decided = d[d["decided"]]
@@ -242,18 +221,22 @@ def run(d, boot=2000, label_error=.02):
 
     # H3 with the same choices
     rows = []
-    h3 = {"without controls": (main, ()), "with prestige": (main[main["prestige"] != "unknown"], ("prestige",)),
-          "with prestige and area, 2023-2025": (main[main["year"].isin(area_years) & (main["prestige"] != "unknown")],
-                                                 ("prestige", "primary_area")),
+    ranked = main[main["prestige"] != "unknown"]
+    h3 = {"with prestige only": (ranked, ("prestige",)), "with preprint only": (main, ("preprint",)),
+          "with area only, 2023-2025": (main[main["year"].isin(area_years)], ("primary_area",)),
+          **{f"within prestige: {k}": (main[main["prestige"] == k], ()) for k in ["top25", "industry", "other"]},
           "withdrawn papers counted as rejected": (known[~known["desk_rejected"]], ())}
     for name, (papers, controls) in h3.items():
-        est, low, high = matched_gap(papers, controls, boot=boot)
+        est, low, high, _ = matched_gap(papers, controls, boot=boot)
         rows.append(dict(analysis="H3 " + name, quantity="acceptance", estimate=est, low=low, high=high))
         print(rows[-1]["analysis"], flush=True)
     return pd.concat([t, pd.DataFrame(rows)], ignore_index=True)
 
 
 if __name__ == "__main__":
-    boot = int(sys.argv[1]) if len(sys.argv) > 1 else 50
-    t = run(random_labels(), boot)
+    real = sys.argv[1:2] == ["real"]
+    boot = [int(x) for x in sys.argv[1:] if x.isdigit()]
+    t = run(real_papers() if real else random_labels(), *boot)
+    if real:
+        t.round(5).to_csv("results/sensitivity.csv", index=False)
     print(t[t["quantity"].isin(["gap", "acceptance"])].round(4).to_string(index=False))

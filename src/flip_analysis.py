@@ -63,6 +63,17 @@ def logistic(X, y, w=None, ridge=1e-4, start=None):
     return b
 
 
+def dummies(d, columns):
+    """Indicator columns, without the most frequent level of each variable and without "none",
+    which stands for years that have no such record."""
+    out = []
+    for c in columns:
+        v = d[c].astype(str)
+        for level in v[v != "none"].value_counts().index[1:]:
+            out.append((v == level).to_numpy(float))
+    return np.column_stack(out) if out else np.zeros((len(d), 0))
+
+
 def fit_rule(mean, sd, group, accepted, w=None):
     """Logistic regression with intercept, mean, sd and group. The small ridge only keeps the fit
     finite."""
