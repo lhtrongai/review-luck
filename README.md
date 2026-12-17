@@ -20,7 +20,7 @@ The data pipeline collects public ICLR OpenReview records (submissions, reviews,
 
 ## Analysis
 
-The question is whether the chance that a decision would change with other reviewers differs between papers with and without an author already published at ICLR, NeurIPS or ICML. The plan is in `docs/preregistration-draft.md`.
+The question is whether the chance that a decision would change with other reviewers differs between papers with and without an author already published at ICLR, NeurIPS or ICML. The plan is in `docs/preregistration.md`.
 
 | File in `src/` | What it does |
 |---|---|

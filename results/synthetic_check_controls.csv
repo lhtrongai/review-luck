@@ -1,0 +1,14 @@
+,,shift 0,shift -0.3
+"without controls, estimate",mean,-0.0096,-0.0353
+"without controls, estimate",std,0.0069,0.0067
+"without controls, se",mean,0.0067,0.0067
+"without controls, se",std,0.0004,0.0004
+"without controls, detected",mean,0.335,1.0
+"without controls, detected",std,0.4732,0.0
+"with controls, estimate",mean,0.0001,-0.0257
+"with controls, estimate",std,0.0068,0.0069
+"with controls, se",mean,0.0069,0.0069
+"with controls, se",std,0.0004,0.0004
+"with controls, detected",mean,0.05,0.96
+"with controls, detected",std,0.2185,0.1965
+datasets,,200.0,200.0
