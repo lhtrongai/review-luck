@@ -104,3 +104,48 @@
 7. **2018 uncategorized submissions:** 12 `Blind_Submission` records in 2018 have 0 reviews, 0 replies, and no decision note; they are marked `unknown`.
 8. **DBLP dump horizon:** As of `Tue, 15 Dec 2026 21:57:09 GMT`, DBLP indexes ICLR main track through 2026, and ICML and NeurIPS main tracks through 2025 (so ICML 2026 and NeurIPS 2026 are not yet present in DBLP for ICLR 2027 authors' prior histories).
 9. **Hand-check sample:** `data/processed/handcheck_200.csv` contains 200 randomly sampled authorships (`seed = 20261216`) with empty `correct_link` and `note` columns ready for manual link-accuracy verification.
+
+## 7. arXiv Preprint Matching Coverage by Year (TASK-02)
+
+- **arXiv OAI-PMH snapshot:** harvested sets `q-bio, stat, eess, cs, math, physics` with datestamps `2016-01-01` to `2026-12-17` (`2,306,791` unique arXiv records in `data/interim/arxiv.parquet`).
+- **Matching equality:** matching uses only submission title, authors, and abstract (identical rules for every paper; `status`, decisions, and ratings are never read).
+
+| Year | Papers | Matched | Matched % | `title_exact` | `title_only` | `title_fuzzy` | `abstract` | No Match | No Match % |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2017 | 490 | 343 | 70.0% | 323 | 2 | 11 | 7 | 147 | 30.0% |
+| 2018 | 1,018 | 633 | 62.2% | 561 | 14 | 27 | 31 | 385 | 37.8% |
+| 2019 | 1,579 | 906 | 57.4% | 797 | 0 | 61 | 48 | 673 | 42.6% |
+| 2020 | 2,594 | 1,457 | 56.2% | 1,264 | 0 | 111 | 82 | 1,137 | 43.8% |
+| 2021 | 3,014 | 1,758 | 58.3% | 1,556 | 4 | 104 | 94 | 1,256 | 41.7% |
+| 2022 | 3,422 | 1,907 | 55.7% | 1,687 | 0 | 122 | 98 | 1,515 | 44.3% |
+| 2023 | 4,955 | 2,751 | 55.5% | 2,388 | 0 | 203 | 160 | 2,204 | 44.5% |
+| 2024 | 7,404 | 4,349 | 58.7% | 3,751 | 0 | 341 | 257 | 3,055 | 41.3% |
+| 2025 | 11,672 | 6,976 | 59.8% | 6,085 | 0 | 536 | 355 | 4,696 | 40.2% |
+| 2026 | 19,814 | 11,500 | 58.0% | 10,011 | 0 | 901 | 588 | 8,314 | 42.0% |
+| 2027 | 42,762 | 13,487 | 31.5% | 1,728 | 11,518 | 138 | 103 | 29,275 | 68.5% |
+| **Total** | **98,724** | **46,067** | **46.7%** | **30,151** | **11,538** | **2,555** | **1,823** | **52,657** | **53.3%** |
+
+## 8. OpenReview Dates, Code Links, and Supplementary Fields by Year (TASK-02)
+
+| Year | Papers | With First Review | Has Code Link | Code Link % | Has Supplementary | Supplementary % | Fields Available in Record | Code Link Field Breakdown |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 2017 | 490 | 490 | 4 | 0.8% | 0 | 0.0% | abstract/text | `abstract`: 4 |
+| 2018 | 1,018 | 972 | 258 | 25.3% | 0 | 0.0% | abstract/text, code | `code_badge`: 249, `code_badge;abstract`: 8, `abstract`: 1 |
+| 2019 | 1,579 | 1,565 | 311 | 19.7% | 0 | 0.0% | abstract/text, code | `code_badge`: 289, `code_badge;abstract`: 21, `abstract`: 1 |
+| 2020 | 2,594 | 2,561 | 966 | 37.2% | 0 | 0.0% | abstract/text, code | `code`: 828, `code_badge`: 106, `code;abstract`: 26, `code_badge;abstract`: 5, `abstract`: 1 |
+| 2021 | 3,014 | 2,979 | 485 | 16.1% | 1,324 | 43.9% | abstract/text, code, supplementary_material | `code_badge`: 349, `code_badge;abstract`: 89, `abstract`: 42, `code_badge;one-sentence_summary`: 3, `one-sentence_summary`: 2 |
+| 2022 | 3,422 | 3,375 | 155 | 4.5% | 1,509 | 44.1% | abstract/text, code (empty), supplementary_material | `abstract`: 155 |
+| 2023 | 4,955 | 4,919 | 306 | 6.2% | 2,312 | 46.7% | abstract/text, supplementary_material | `abstract`: 306 |
+| 2024 | 7,404 | 7,262 | 564 | 7.6% | 3,794 | 51.2% | abstract/text, supplementary_material | `abstract`: 564 |
+| 2025 | 11,672 | 11,520 | 1,114 | 9.5% | 4,540 | 38.9% | abstract/text, supplementary_material | `abstract`: 1,113, `TLDR`: 1 |
+| 2026 | 19,814 | 19,474 | 1,850 | 9.3% | 7,776 | 39.2% | abstract/text, supplementary_material | `abstract`: 1,850 |
+| 2027 | 42,762 | 40,777 | 2,413 | 5.6% | 17,091 | 40.0% | abstract/text, supplementary_material | `abstract`: 2,412, `TLDR`: 1 |
+| **Total** | **98,724** | **95,894** | **8,426** | **8.5%** | **38,346** | **38.8%** | — | — |
+
+### Notes on Code Fields, Supplementary Fields, and Hand-Check Sample (TASK-02)
+
+1. **Dedicated `code` field availability:** A `code` key appears in raw OpenReview submission records only in 2018–2022 (empty on all 69 records where it appears in 2022; absent in 2017 and 2023–2027). In 2020, `code` contains author-entered URLs (recorded as `code`) alongside OpenReview/PapersWithCode badges (`code_badge`). In 2018, 2019, and 2021, non-empty `code` values are OpenReview/PapersWithCode markdown badges (`code_badge`), which are distinguished in `code_field` so downstream analyses can separate them from author-submitted links.
+2. **`supplementary_material` availability:** Present in 2021–2027 (author-uploaded `.zip`/`.pdf` attachments); absent in 2017–2020.
+3. **Text-scanned code domains:** Across all years 2017–2027, non-system submission content fields (`abstract`, `TL;DR`/`TLDR`, `one-sentence_summary`, etc.) are scanned identically for `github.com`, `gitlab.com`, `bitbucket.org`, `huggingface.co`, `zenodo.org`, `osf.io`, and `anonymous.4open.science`.
+4. **Hidden-author papers in arXiv matching:** Papers with hidden authors (notably active `under_review` and `desk_rejected` papers in ICLR 2027) can only match via exact normalized title (`title_only`).
+5. **arXiv hand-check sample:** `data/processed/handcheck_arxiv_100.csv` contains 100 randomly sampled papers (`seed = 20261217`; 60 matched, 40 unmatched) with empty `correct` and `note` columns.
