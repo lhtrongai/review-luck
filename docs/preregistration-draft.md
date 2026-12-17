@@ -1,6 +1,6 @@
 # Pre-registration draft: decision flip probability for first-time and experienced authors at ICLR, 2017-2027
 
-Status: provisional draft, not posted. Revised on 16 December 2026 after three independent checks of the plan and a literature sweep. Group sizes and the test on made-up data are in. Section 10 lists what is left before posting. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
+Status: provisional draft, not posted. Revised on 17 December 2026 after three independent checks of the plan and a literature sweep. Group sizes and the test on made-up data are in. Section 10 lists what is left before posting. Nothing that links author history to scores or decisions may be computed before this is posted on OSF.
 
 ## 1. Study information
 
@@ -17,7 +17,7 @@ Status: provisional draft, not posted. Revised on 16 December 2026 after three i
 - **H1 (main).** In 2021-2025, flip probability differs between first-time and experienced papers. The test is two-sided. I expect first-time papers to be higher at the same mean score, but the total gap can go either way: if first-time papers score lower on average, more of them sit far from the acceptance line, where decisions rarely flip.
 - **H2.** At the same paper quality, the reviewer spread differs between the groups (two-sided).
 - **H3.** At the same scores, first-time papers are accepted less often.
-- **H4 (descriptive, no test).** Which features of a submission go with a lower flip probability, in each group.
+- **H4 (descriptive, no test).** Which features of a submission go with a lower flip probability, in each group: band of the mean score, primary area, number of authors, institution prestige, public preprint before review and a code link.
 
 All results are associations. The wording is "goes with", never "causes".
 
@@ -76,10 +76,22 @@ Check on authors whose DBLP identity is known from the title of an accepted pape
 **Other definitions, each run through the same main analysis:**
 
 1. first author only;
-2. earlier papers of the most experienced author: 0, 1-2, 3-9, 10 or more;
+2. earlier papers of the most experienced author: 0, 1-2 and 3-9, each against 10 or more;
 3. all authors are students at submission time according to their profiles;
 4. no author has an earlier ICLR submission, including rejected ones (2022 on, because submissions before 2021 carry no profile IDs);
 5. NeurIPS papers of the year before the ICLR edition not counted, because their acceptance is announced close to the ICLR deadline.
+
+Decided papers with at least 4 scores in 2021-2025 under these definitions:
+
+| Definition | Group 1 | Compared with | Unknown |
+|---|---|---|---|
+| First author has no earlier paper | 9,086 | 9,335 | 1,199 |
+| Most experienced author has 0 / 1-2 / 3-9 papers | 1,642 / 1,962 / 4,351 | 9,424 with 10 or more | 1,241 |
+| All authors are students | 125 | 17,597 | 898 |
+| No earlier ICLR submission (2022-2025) | 2,457 | 13,772 | 304 |
+| Last NeurIPS not counted | 1,860 | 16,326 | 434 |
+
+Only 125 papers have students as their only authors, so that result will have a wide interval and is reported for completeness.
 
 **Outcome, flip probability.** The chance that two separate pairs of reviewers lead to different decisions on the same paper. A pair's two scores become a decision through a logistic rule fitted to the real decisions of that year on the mean score, the standard deviation of the scores and the group; the pair accepts when the fitted probability is at least one half. It is a disagreement between predicted decisions, not an observed second decision.
 
@@ -113,7 +125,16 @@ The log ratio of reviewer spread, first-time to experienced, from the ordered pr
 
 ### 5.5 H3: acceptance at the same scores
 
-Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (top-25 university, industry lab, other; most prestigious author), primary area (2023 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
+Logistic regression of the decision on group, with year-specific terms for mean score, its square and the standard deviation. The result is the average difference in acceptance probability for first-time papers. The main version covers 2021-2025, because 2019-2020 records hold no affiliations, and adds as controls institution prestige in three groups (below), primary area (2023 on) and preprint before review. The version without controls is shown next to it. 2026 and 2027 are shown separately. The gap is never described as "beyond prestige" unless its interval within prestige groups excludes zero.
+
+Prestige of a paper is that of its most prestigious author, from the institution on the OpenReview profile for the submission year: **top 25** (the 25 highest ranked institutions of CSRankings, all areas, world, 2016-2026, read on 17 December 2026), then **industry** (a list of 43 companies, the ones with the most authorships at ICLR 2021-2026), then **other**. The lists are in the code. A top 25 limited to the AI areas is used as a check.
+
+| 2021-2025 | Top 25 | Industry | Other | Unknown |
+|---|---|---|---|---|
+| First-time | 221 | 122 | 1,222 | 77 |
+| Experienced | 7,242 | 3,234 | 6,048 | 67 |
+
+Within the top 25 and industry there are few first-time papers, so a gap inside those groups can only be seen if it is large (section 7).
 
 Noisy scores alone can create such a gap: if first-time papers are weaker on average, and area chairs see quality that the scores miss, first-time papers will be accepted less often at the same scores even if the group plays no role. The gap that this mechanism alone would produce is computed from the fitted score model, assuming area chairs know true quality exactly, and is printed next to every H3 result. H3 counts as supported only if the observed gap is larger than that.
 
@@ -134,7 +155,7 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 2. The five other definitions of experience; withdrawals after the decision left out; desk rejections with scores counted as rejected.
 3. Withdrawn papers with scores added, with the rule fitted on decided papers; and withdrawn papers counted as rejected in H3.
 4. Reviews with confidence 2 or lower removed.
-5. Within strata of primary area, institution prestige and number of reviews.
+5. Within each prestige group; with exactly 4 reviews and with 5 or more; and with experienced papers weighted to the primary areas of first-time papers of the same year (2023-2025).
 6. Bootstrap over last authors instead of papers.
 7. Leaving out one year at a time.
 8. Wrong links: 185 linked authorships drawn at random were checked against co-authors, titles and careers in DBLP and OpenReview (180 right, 2 wrong, 3 unclear), and the author rechecks 20 of them. From these, the share of papers put in the wrong group is estimated, and group labels are changed at random at that rate.
@@ -145,28 +166,29 @@ The first run uses ICLR 2024-2025 only, with the same code. It checks that the l
 
 The code was run on made-up papers with known differences. Numbers of papers and reviews, score scales and decision rules came from all real ICLR papers of each year together, and the group label was random. Real group labels were used only to count papers.
 
-**The numbers in this section are being recomputed.** The 2021 decision rule behind the 2021-2025 columns was fitted wrongly.
-
 60 made-up datasets per case, 120 bootstrap samples each. The share of papers in group 1 is the real share of first-time papers of each year (section 3). Gaps in percentage points. "Detected" means that the 95% interval excludes zero.
 
 | Case | Split-half 2021-2025: true gap | mean estimate | interval covers truth | detected | Simulated pairs 2017-2020: true gap | mean estimate | interval covers truth | detected |
 |---|---|---|---|---|---|---|---|---|
-| No difference | 0.3 | 0.0 | 90% | 10% | 0.1 | -0.3 | 95% | 5% |
-| Lower scores only | -4.5 | -4.4 | 93% | 100% | -4.7 | -5.3 | 95% | 100% |
-| Reviewer spread 1.2 times wider only | 2.8 | 3.0 | 90% | 87% | 3.2 | 2.7 | 97% | 75% |
-| Stricter decision rule only | -0.2 | -0.9 | 90% | 13% | -2.3 | -1.9 | 98% | 38% |
-| All three | -1.9 | -2.9 | 88% | 77% | -5.6 | -4.8 | 97% | 100% |
+| No difference | 0.4 | 0.0 | 90% | 5% | 0.1 | -0.3 | 95% | 5% |
+| Lower scores only | -5.5 | -5.2 | 97% | 100% | -4.7 | -5.4 | 88% | 100% |
+| Reviewer spread 1.2 times wider only | 3.1 | 3.4 | 95% | 88% | 3.2 | 2.7 | 98% | 78% |
+| Stricter decision rule only | -0.3 | -1.1 | 82% | 18% | -2.3 | -1.9 | 97% | 48% |
+| All three | -2.6 | -3.6 | 88% | 93% | -5.6 | -4.9 | 97% | 100% |
 
-With 60 datasets, a coverage of 95% is itself known only to within about 6 points. The main analysis of H1 is therefore tested again with 400 datasets and no true difference before posting.
+With 60 datasets, a coverage of 95% is itself known only to within about 6 points.
 
-- **What can be detected in 2021-2025.** The standard error of the gap is about 0.9 points when the decision rules are equal and 1.2 to 1.4 when they differ, so a true gap of about 2.6 points (up to 3.9) is found 80% of the time.
-- **"Similar".** With no true difference, the 90% interval lay inside -3 to +3 points, so "similar" could be claimed, in 92% of datasets for 2021-2025 and 87% for 2017-2020. "Similar" is claimed for 2021-2025 only.
-- **H2 (2017-2020 data).** A spread ratio of 1.2 was found in every dataset, with estimates of 1.20; false alarms 5% to 8%.
-- **H3 without controls.** A stricter rule (5.0 points lower acceptance) was found in every dataset. If first-time papers are only weaker on average, noisy scores and a chair who knows the true quality would create a gap of 4.5 points, which is why that number is printed next to H3.
-- **H3 false alarms.** In 400 datasets with no true difference and 2,000 bootstrap samples (version without controls), the 95% interval excluded zero in 4.3%, where 5% is expected.
-- **Known weak points.** When the decision rules differ, the split-half gap in 2021-2025 is estimated 0.7 to 1.0 points too low, because a fitted rule moves the acceptance line in steps over scores that take few values. Part (c) has the same problem, with coverage of 83% to 85% in 2017-2020 when the rules differ. It is exploratory in 2017-2020 and in 2027.
+- **False alarms of the main test (H1).** In 400 datasets with no true difference and 500 bootstrap samples, the 95% interval excluded zero in 5.0%, and the mean estimate was 0.1 points.
+- **What can be detected in 2021-2025.** The standard error of the gap is about 1.0 point when the decision rules are equal and 1.2 to 1.4 when they differ, so a true gap of about 2.8 points (up to 4.0) is found 80% of the time.
+- **"Similar".** With no true difference, the 90% interval lay inside -3 to +3 points, so "similar" could be claimed, in 81% of the 400 datasets for 2021-2025 and in 87% of 60 for 2017-2020. "Similar" is claimed for 2021-2025 only.
+- **H2 (2017-2020 data).** A spread ratio of 1.2 was found in every dataset, with a mean estimate of 1.20; false alarms 5% to 8%.
+- **H3 without controls.** A stricter rule (6.0 points lower acceptance) was found in every dataset. If first-time papers are only weaker on average, noisy scores and a chair who knows the true quality would create a gap of 5.5 points, which is why that number is printed next to H3.
+- **H3 with prestige.** 200 datasets per case, with the real numbers of papers per prestige group and papers of the top 25 accepted 1.6 points more often, the largest published gap. With no effect of the group itself, the analysis without the prestige control reports a gap of -0.6 points and a false alarm in 13%; with the control, 0.0 points and 4.5%. A gap of 1.2 points at the same scores is found in 40% of datasets and one of 2.5 points in 95%. Inside the top 25 and inside industry the standard error is 1.7 and 2.3 points, so only gaps of about 5 and 7 points would be found there.
+- **Known weak points.** When the decision rules differ, the split-half gap in 2021-2025 is estimated 0.8 to 1.0 points too low, because a fitted rule moves the acceptance line in steps over scores that take few values. Part (c) has the same problem, with coverage of 78% to 85% in 2021-2025 and 82% to 83% in 2017-2020 when the rules differ. It is exploratory in 2017-2020 and in 2027. A main gap of about 1 point or less is therefore not read as a difference, even if its interval excludes zero.
 
-Not yet written: the controls in 5.5 that need preprint and prestige data, and the sensitivity analyses in section 6. They reuse the same functions. The code is frozen and its version recorded here before posting.
+Still running: false alarms of H3 without controls in 400 datasets, and the main test with one decision rule for both groups.
+
+The sensitivity analyses of section 6 are written and were run on real papers with random labels.
 
 ## 8. Studies
 
@@ -197,8 +219,8 @@ Public data only. Results are reported for groups; no author or paper is named. 
 
 ## 10. Open points before posting
 
-1. Prestige: Ibrahim et al. (2026) use the top 25 of CSRankings, any author, industry labs counted outside the top 25, but do not give the ranking year or the list of institutions. Record the snapshot used here and write the list of industry labs.
-2. Test H1 for false alarms with 400 made-up datasets (section 7).
-3. ICLR 2026 scores are 0, 2, 4, 6, 8 or 10, with 3.9 reviews per decided paper. ICLR 2027 scores run from 1 to 4, with 3.1 reviews per paper, and are not final.
-4. Simulation of H3 with prestige groups. The published prestige gap is 0.5 to 1.6 points, so H3 may not resolve a gap of that size.
-5. Collect arXiv dates and code links, write the controls of 5.5 and the analyses of section 6, test H3 again with the controls, and freeze the code.
+1. Results of the two tests still running (section 7).
+2. arXiv dates and code links: collect, add preprint before review as a control in 5.5, write H4, and test H3 again with all controls.
+3. Freeze the code and record its version here.
+
+For the 2026 and 2027 editions: ICLR 2026 scores are 0, 2, 4, 6, 8 or 10, with 3.9 reviews per decided paper. ICLR 2027 scores run from 1 to 4, with 3.1 reviews per paper, and are not final.

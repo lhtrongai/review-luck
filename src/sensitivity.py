@@ -34,7 +34,7 @@ def dummies(d, columns):
 class Year:
     """One year: the papers with at least 4 scores, their splits, and the pieces of the rule."""
 
-    def __init__(self, d, extra=()):
+    def __init__(self, d, extra=(), balance=None):
         self.d = d = summarise(d)
         self.decided = d["decided"].to_numpy(bool)
         self.group_all = d["group"].to_numpy(float)
@@ -47,6 +47,7 @@ class Year:
         self.band = score_bands(p["mean"].to_numpy(), self.group)
         self.s = all_splits(p)
         self.paper = self.s[:, 0].astype(int)
+        self.mix = pd.factorize(p[balance])[0] if balance else None
 
     def rule_rows(self, with_group):
         g = self.group_all * with_group
@@ -65,6 +66,9 @@ class Year:
         rate = {}
         for g in (0, 1):
             sel = np.where(self.group == g, v, 0.0)
+            if g == 0 and self.mix is not None:  # give group 0 the mix of group 1
+                old, new = (np.bincount(self.mix, np.where(self.group == k, v, 0.0)) for k in (0, 1))
+                sel = sel * np.divide(new, old, out=np.zeros(len(old)), where=old > 0)[self.mix]
             count = np.bincount(self.band, sel, bands)
             share[g] = count / count.sum()
             for r in (0, 1):
@@ -74,13 +78,16 @@ class Year:
         return shapley(value), v.sum()
 
 
-def flip_gap(papers, years=MAIN, extra=(), with_group=True, pooled_rule=False, cluster=None, boot=2000, seed=0):
+def flip_gap(papers, years=MAIN, extra=(), with_group=True, pooled_rule=False, cluster=None, balance=None,
+             boot=2000, seed=0):
     """Gap, its three parts and intervals, per year and pooled.
 
     pooled_rule: one rule for all years with one intercept per year (the rule of Huang 2026).
     cluster:     column whose values are drawn in the bootstrap instead of papers.
+    balance:     column whose mix in group 0 is weighted to that of group 1 within each year. The
+                 decision rule is fitted without these weights.
     """
-    parts = {y: Year(papers[papers["year"] == y], extra) for y in years}
+    parts = {y: Year(papers[papers["year"] == y], extra, balance) for y in years}
     X = {y: m.rule_rows(with_group) for y, m in parts.items()}
     Y = {y: m.y[m.decided] for y, m in parts.items()}
     if pooled_rule:
@@ -128,23 +135,40 @@ def flip_gap(papers, years=MAIN, extra=(), with_group=True, pooled_rule=False, c
     return table(point, draws)
 
 
+DEFINITIONS = {  # column of paper_groups.parquet, value of group 1, value of group 0, years
+    "first author new": ("first_author", "first_time", "experienced", MAIN),
+    "no earlier paper against 10 or more": ("earlier_papers", "0", "10+", MAIN),
+    "1-2 earlier papers against 10 or more": ("earlier_papers", "1-2", "10+", MAIN),
+    "3-9 earlier papers against 10 or more": ("earlier_papers", "3-9", "10+", MAIN),
+    "all authors students": ("all_students", "yes", "no", MAIN),
+    "no earlier ICLR submission, 2022-2025": ("no_earlier_submission", "yes", "no", MAIN[1:]),
+    "last NeurIPS not counted": ("without_last_neurips", "first_time", "experienced", MAIN),
+}
+
+
 def random_labels(seed=20261217):
-    """All real papers with the covariates, and labels drawn at random with the real yearly share."""
+    """All papers with the covariates, and labels drawn at random with the real yearly sizes."""
     d = covariates(dataset.load())
-    share = pd.read_csv("results/group_sizes.csv", index_col="year")["first_time_share"]
+    d = d[d["year"].isin(MAIN)].reset_index(drop=True)
+    sizes = pd.read_csv("results/other_definition_sizes.csv").melt(["definition", "value"], var_name="year", value_name="papers")
     rng = np.random.default_rng(seed)
-    u = rng.random(len(d))
-    d["group"] = (u < d["year"].map(share)).astype(int)
-    d["label"] = np.where(rng.random(len(d)) < .02, "unknown", np.where(d["group"] == 1, "first_time", "experienced"))
-    for name in DEFINITIONS:
-        d[name] = np.where(rng.random(len(d)) < .05, 1 - d["group"], d["group"])
-    return d[d["year"].isin(MAIN)].reset_index(drop=True)
+    for name, t in sizes.groupby("definition"):
+        column = "label" if name == "group" else name
+        for y, x in t[t["year"].astype(int).isin(MAIN)].groupby("year"):
+            i = d["year"] == int(y)
+            d.loc[i, column] = rng.choice(x["value"], i.sum(), p=x["papers"] / x["papers"].sum())
+    d["group"] = (d["label"] == "first_time").astype(int)
+    return d
 
 
 def real_papers():
     if not REGISTRATION.exists():
         raise SystemExit("The registration is not posted yet (docs/osf-registration.txt is missing).")
-    raise NotImplementedError("the five other definitions of experience are added with the final code")
+    g = pd.read_parquet("data/processed/paper_groups.parquet").rename(columns={"group": "label"}).drop(columns="year")
+    d = covariates(dataset.load())
+    d = d[d["year"].isin(MAIN)].merge(g, on="paper_id")
+    d["group"] = (d["label"] == "first_time").astype(int)
+    return d
 
 
 def covariates(d):
@@ -162,9 +186,6 @@ def covariates(d):
     d["desk_rejected"] = d["status"].eq("desk_rejected")
     d["prestige"] = d["prestige"].fillna("unknown")
     return d
-
-
-DEFINITIONS = ["first_author", "all_students", "no_earlier_submission", "without_last_neurips"]
 
 
 def confident_scores(d):
@@ -195,11 +216,13 @@ def run(d, boot=2000, label_error=.02):
     add("rule without the group", main, with_group=False)
     add("rule with primary area, 2023-2025", main, years=area_years, extra=("primary_area",))
     add("rule with prestige", main[main["prestige"] != "unknown"], extra=("prestige",))
-    for name in DEFINITIONS:
-        add(f"definition: {name}", main.assign(group=main[name]))
+    decided = d[d["decided"]]
+    for name, (column, one, zero, years) in DEFINITIONS.items():
+        x = decided[decided[column].isin([one, zero])]
+        add(f"definition: {name}", x.assign(group=(x[column] == one).astype(int)), years=years)
     for value, name in ((1, "first-time"), (0, "experienced")):
-        x = d[d["decided"]]
-        add(f"unknown papers counted as {name}", x.assign(group=np.where(x["label"] == "unknown", value, x["group"])))
+        add(f"unknown papers counted as {name}",
+            decided.assign(group=np.where(decided["label"] == "unknown", value, decided["group"])))
     add("withdrawn after the decision left out", main[~main["withdrawn_after_decision"]])
     add("desk rejections with scores counted as rejected",
         known[known["decided"] | known["desk_rejected"]].assign(decided=True))
@@ -207,6 +230,7 @@ def run(d, boot=2000, label_error=.02):
     add("reviews with confidence 1 or 2 removed", confident_scores(main))
     for k in ["top25", "industry", "other"]:
         add(f"within prestige: {k}", main[main["prestige"] == k])
+    add("same mix of primary areas, 2023-2025", main, years=area_years, balance="primary_area")
     add("exactly 4 reviews", main[main["scores"].map(len) == 4])
     add("5 or more reviews", main[main["scores"].map(len) >= 5])
     add("bootstrap over last authors", main, cluster="last_author")
