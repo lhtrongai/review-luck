@@ -12,8 +12,14 @@ An author counts as
   unknown:     several DBLP persons share the name and only some of them have such a paper.
 A paper is "experienced" if any author is, "first_time" if all authors are new, otherwise "unknown".
 
+The same file holds the other definitions of experience, one column each, with the values
+  first_author, without_last_neurips:     experienced, first_time, unknown
+  earlier_papers:                         0, 1-2, 3-9, 10+, unknown (most experienced author)
+  all_students, no_earlier_submission:    yes, no, unknown
+
 Only counts of papers are printed. No score or decision is split by group.
 """
+from bisect import bisect_left
 from collections import defaultdict
 
 import numpy as np
@@ -27,63 +33,92 @@ INTERIM = "data/interim/"
 OUT = "data/processed/paper_groups.parquet"
 
 
-def first_years(pubs):
-    out = {}
-    for year, pids in zip(pubs["year"], pubs["author_pids"]):
+def paper_years(pubs, neurips_delay=0):
+    """DBLP person -> sorted years of their main-track papers. With neurips_delay=1 a NeurIPS paper
+    counts from the year after, so that the edition just before the ICLR edition is left out."""
+    out = defaultdict(list)
+    for year, venue, pids in zip(pubs["year"], pubs["venue"], pubs["author_pids"]):
         for p in pids:
-            out[p] = min(out.get(p, 9999), year)
-    return out
+            out[p].append(year + (neurips_delay if venue == "NeurIPS" else 0))
+    return {p: sorted(y) for p, y in out.items()}
 
 
-def names_to_first_years(needed, first):
-    """Normalized name -> first main-track year of every DBLP person with that name."""
-    out = defaultdict(dict)
+def persons_by_name(needed):
+    """Normalized name -> every DBLP person with that name."""
+    out = defaultdict(set)
     for batch in pq.ParquetFile(INTERIM + "dblp_persons.parquet").iter_batches(
             100_000, columns=["dblp_pid", "all_names"]):
         for pid, names in zip(batch.column(0).to_pylist(), batch.column(1).to_pylist()):
             for n in {norm_person_name(n) for n in names} & needed:
-                out[n][pid] = first.get(pid, 9999)
+                out[n].add(pid)
     return out
+
+
+def author_status(few, many):
+    return np.select([few >= 1, many == 0], ["experienced", "new"], "unknown")
+
+
+def paper_label(status, paper_id):
+    g = pd.Series(status).groupby(paper_id)
+    some, all_new = g.agg(lambda s: (s == "experienced").any()), g.agg(lambda s: (s == "new").all())
+    return pd.Series(np.select([some, all_new], ["experienced", "first_time"], "unknown"), index=some.index)
+
+
+def three_way(yes, no, paper_id):
+    """Whether all authors meet a condition: "no" if one is known not to, "yes" if all are known to."""
+    g = pd.DataFrame({"yes": yes, "no": no}).groupby(paper_id)
+    any_no, all_yes = g["no"].any(), g["yes"].all()
+    return pd.Series(np.select([any_no, all_yes], ["no", "yes"], "unknown"), index=any_no.index)
 
 
 def main():
     links = pd.read_parquet(INTERIM + "author_links.parquet")
     papers = pd.read_parquet(INTERIM + "papers.parquet", columns=["paper_id", "year", "status", "n_authors"])
-    pubs = pd.read_parquet(INTERIM + "dblp_pubs.parquet", columns=["year", "author_pids"])
+    pubs = pd.read_parquet(INTERIM + "dblp_pubs.parquet", columns=["year", "venue", "author_pids"])
     profiles = pd.read_parquet(INTERIM + "profiles.parquet", columns=["profile_id", "name_variants"])
-    first = first_years(pubs)
+    years, delayed = paper_years(pubs), paper_years(pubs, neurips_delay=1)
     variants = {p: {norm_person_name(n) for n in (v if v is not None else [])} - {""}
                 for p, v in zip(profiles["profile_id"], profiles["name_variants"])}
     links["name"] = links["author_name"].map(norm_person_name)
-    people = names_to_first_years(set(links["name"]) | set().union(*variants.values()), first)
+    people = persons_by_name(set(links["name"]) | set().union(*variants.values()))
 
+    # Accepted ICLR papers of the same profile in earlier years
     accepted = papers.loc[papers["status"].str.startswith("accepted"), "paper_id"]
-    iclr = links[links["paper_id"].isin(accepted)].groupby("canonical_profile_id")["year"].min().to_dict()
+    iclr = links[links["paper_id"].isin(accepted)].groupby("canonical_profile_id")["year"].agg(sorted).to_dict()
 
-    status = []
+    # Fewest and most earlier papers over the DBLP persons the author could be
+    rows = []
     for r in links.itertuples(index=False):
-        if iclr.get(r.canonical_profile_id, 9999) < r.year:
-            status.append("experienced")
-            continue
+        own = bisect_left(iclr.get(r.canonical_profile_id, []), r.year)
         if r.link_method == "a_profile_dblp_url" and r.link_confidence == "high":
-            years = [first.get(r.dblp_pid, 9999)]
+            pids = {r.dblp_pid}
         else:
-            found = {}
-            for n in {r.name} | variants.get(r.canonical_profile_id, set()):
-                found.update(people.get(n, {}))
-            years = list(found.values()) or [9999]
-        before = [y < r.year for y in years]
-        status.append("experienced" if all(before) else "unknown" if any(before) else "new")
-    links["status"] = status
+            pids = set().union(*(people.get(n, ()) for n in {r.name} | variants.get(r.canonical_profile_id, set())))
+        for history in (years, delayed):
+            n = [bisect_left(history.get(p, []), r.year) for p in pids] or [0]
+            rows += [max(own, min(n)), max(own, max(n))]
+    n = np.array(rows).reshape(len(links), 4)
+    links["status"] = author_status(n[:, 0], n[:, 1])
+    links["few"], links["many"] = n[:, 0], n[:, 1]
 
-    g = links.groupby("paper_id")["status"]
-    label = pd.DataFrame({"any_old": g.agg(lambda s: (s == "experienced").any()),
-                          "all_new": g.agg(lambda s: (s == "new").all())})
+    paper = links["paper_id"].to_numpy()
+    label = pd.DataFrame({"group": paper_label(links["status"].to_numpy(), paper),
+                          "without_last_neurips": paper_label(author_status(n[:, 2], n[:, 3]), paper)})
+    first = links.sort_values("author_position").drop_duplicates("paper_id").set_index("paper_id")["status"]
+    label["first_author"] = first.replace("new", "first_time")
+    most = links.groupby("paper_id")[["few", "many"]].max()
+    low, high = (pd.cut(most[c], [-1, 0, 2, 9, 10**6], labels=["0", "1-2", "3-9", "10+"]).astype(str)
+                 for c in ("few", "many"))
+    label["earlier_papers"] = low.where(low == high, "unknown")
+    h = pd.read_parquet("data/processed/author_history.parquet",
+                        columns=["paper_id", "career_stage_at_submission", "n_earlier_iclr_submissions"])
+    stage, sent = h["career_stage_at_submission"], h["n_earlier_iclr_submissions"]
+    label["all_students"] = three_way(stage.eq("student"), ~stage.isin(["student", "unknown"]), h["paper_id"])
+    label["no_earlier_submission"] = three_way(sent.eq(0), sent.gt(0), h["paper_id"])
+
     papers = papers.merge(label, left_on="paper_id", right_index=True, how="left")
-    papers["group"] = np.select([papers["any_old"].eq(True), papers["all_new"].eq(True)],
-                                ["experienced", "first_time"], "unknown")
-    papers.loc[papers["any_old"].isna(), "group"] = "authors_hidden"
-    papers[["paper_id", "year", "group"]].to_parquet(OUT, index=False)
+    papers[label.columns] = papers[label.columns].fillna("authors_hidden")
+    papers[["paper_id", "year", *label.columns]].to_parquet(OUT, index=False)
 
     # Sizes of the sets used in the analysis: decided papers, from 2021 with at least 4 scores
     d = dataset.load()
@@ -94,10 +129,15 @@ def main():
     t["unknown_share"] = (t["unknown"] / t["total"]).round(4)
     t.to_csv("results/group_sizes.csv")
     print(t.to_string())
+    d = d[d["year"].between(2021, 2026)].merge(papers[["paper_id", *label.columns]], on="paper_id")
+    t = pd.concat([pd.crosstab(d[c], d["year"]).rename_axis("value").assign(definition=c) for c in label.columns])
+    t.reset_index().set_index("definition").to_csv("results/other_definition_sizes.csv")
+    print(t.to_string())
 
     # Check against authors identified through the title of the accepted paper
     true = links[links["link_method"].eq("b_accepted_iclr_title") & links["link_confidence"].eq("high")].copy()
-    true["truth"] = np.where(true["dblp_pid"].map(first) < true["year"], "experienced", "new")
+    true["truth"] = np.where(
+        [bisect_left(years.get(p, []), y) for p, y in zip(true["dblp_pid"], true["year"])], "experienced", "new")
     c = pd.crosstab([true["year"].ge(2021).map({False: "2017-2020", True: "2021-2026"}), true["truth"]],
                     true["status"], normalize="index").round(4)
     assert true.groupby([true["year"].ge(2021), "truth"]).size().min() >= 300

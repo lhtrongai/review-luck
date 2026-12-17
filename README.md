@@ -17,3 +17,28 @@ Place `iclr25v2.parquet` in `data/raw/berenslab/` before running. Tables are wri
 
 The data pipeline collects public ICLR OpenReview records (submissions, reviews, meta-reviews, decisions, and public author profiles) for 2017–2027 together with DBLP main-track publication histories for ICLR, NeurIPS, and ICML, links OpenReview authors to DBLP person records, and builds local tabular datasets under `data/` for research on peer review.
 
+
+## Analysis
+
+The question is whether the chance that a decision would change with other reviewers differs between papers with and without an author already published at ICLR, NeurIPS or ICML. The plan is in `docs/preregistration-draft.md`.
+
+| File in `src/` | What it does |
+|---|---|
+| `dataset.py` | loads papers, scores and decisions; writes `shared/iclr_scores_2017_2026.csv` |
+| `paper_groups.py`, `prestige.py` | group and institution labels, made without using decisions |
+| `flip_analysis.py` | flip probability by group and its three parts |
+| `matched_scores.py` | acceptance at the same scores |
+| `sensitivity.py` | sensitivity analyses |
+| `synthetic_check.py` | all of the above on made-up papers with known differences |
+
+`shared/iclr_scores_2017_2026.csv` holds the year, status and review scores of each paper, with no paper ID, title or author. It is enough for the tests on made-up data:
+
+```
+python src/synthetic_check.py                    # known differences, about 1,000 made-up datasets
+python src/synthetic_check.py main_test          # false alarms of the main test
+python src/synthetic_check.py false_alarms       # false alarms of the matched-score test
+python src/synthetic_check.py prestige_test      # matched-score test with institution prestige
+python src/synthetic_check.py common_rule_test   # flip gap with one decision rule for both groups
+```
+
+They use all processor cores and take hours on a laptop. Set `WORKERS` to use fewer cores, and `OPENBLAS_NUM_THREADS=1`.

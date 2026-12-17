@@ -1,0 +1,15 @@
+,,-0.3,-0.15,0.0
+"without control, estimate",mean,-0.0312,-0.0177,-0.0057
+"without control, estimate",std,0.0071,0.0063,0.0064
+"without control, detected",mean,1.0,0.765,0.13
+"without control, detected",std,0.0,0.4251,0.3371
+"with prestige, estimate",mean,-0.0254,-0.0119,-0.0001
+"with prestige, estimate",std,0.0073,0.0064,0.0066
+"with prestige, detected",mean,0.95,0.405,0.045
+"with prestige, detected",std,0.2185,0.4921,0.2078
+"within industry, estimate",mean,-0.0238,-0.01,0.0003
+"within industry, estimate",std,0.0226,0.0231,0.0243
+"within other, estimate",mean,-0.0256,-0.012,-0.0001
+"within other, estimate",std,0.0083,0.0078,0.0078
+"within top25, estimate",mean,-0.0258,-0.0124,-0.0002
+"within top25, estimate",std,0.018,0.0163,0.017

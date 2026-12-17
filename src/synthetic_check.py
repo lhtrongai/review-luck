@@ -4,6 +4,7 @@ Score scales, cutpoints, numbers of reviews and decision rules come from all rea
 year together. The group label is random, with the real share of first-time papers of that year
 (results/group_sizes.csv), and the differences between groups are invented here.
 """
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -16,7 +17,7 @@ from matched_scores import matched_gap, noise_only_gap
 from flip_analysis import committee_model, fit_rule, fit_scores, split_half, summarise, unpack
 
 SEED = 20261216
-WORKERS = 5
+WORKERS = int(os.environ.get("WORKERS", os.cpu_count() or 1))
 MAIN, EARLY = [2021, 2022, 2023, 2024, 2025], [2017, 2018, 2019, 2020]
 SCENARIOS = {  # shift of paper quality, ratio of reviewer spread, shift of the rule
     "no difference": (0, 1, 0),
@@ -28,7 +29,7 @@ SCENARIOS = {  # shift of paper quality, ratio of reviewer spread, shift of the 
 
 
 def templates():
-    d = dataset.load()
+    d = dataset.load_shared()
     d = d[d["decided"]]
     share = pd.read_csv(RESULTS / "group_sizes.csv", index_col="year")["first_time_share"]
     out = {}
@@ -143,6 +144,34 @@ def prestige_test(reps=200, boot=200):
     print(m.to_string())
 
 
+def common_rule(job):
+    """Headline gap when both groups share one rule per year, next to its true value."""
+    from sensitivity import flip_gap
+    temp, scenario, rep, boot = job
+    copies = 20 if rep < 0 else 1
+    d = make(temp, MAIN, scenario, np.random.default_rng([SEED, abs(rep), 13, copies, list(SCENARIOS).index(scenario)]),
+             copies).assign(decided=True)
+    t = flip_gap(d, with_group=False, boot=2 if rep < 0 else boot)
+    t = t[(t["year"] == "pooled") & (t["quantity"] == "gap")].iloc[0]
+    return dict(scenario=scenario, rep=rep, estimate=t["estimate"], low=t["low"], high=t["high"])
+
+
+def common_rule_test(reps=200, boot=200):
+    temp = templates()
+    with ProcessPoolExecutor(WORKERS) as ex:
+        r = pd.DataFrame(ex.map(common_rule, [(temp, s, i, boot) for s in SCENARIOS for i in (-1, *range(reps))]))
+    truth = r[r["rep"] < 0].set_index("scenario")["estimate"]
+    r = r[r["rep"] >= 0].copy()
+    r["truth"] = r["scenario"].map(truth)
+    r["covered"] = (r["low"] <= r["truth"]) & (r["truth"] <= r["high"])
+    r["detected"] = (r["low"] > 0) | (r["high"] < 0)
+    m = r.groupby("scenario", sort=False).agg(reps=("rep", "size"), truth=("truth", "first"), estimate=("estimate", "mean"),
+                                              sd=("estimate", "std"), covered=("covered", "mean"),
+                                              detected=("detected", "mean")).reset_index()
+    m.round(4).to_csv(RESULTS / "synthetic_check_common_rule.csv", index=False)
+    print(m.round(4).to_string(index=False))
+
+
 def main_test(reps=400, boot=500):
     """How often the 95% interval of the headline gap (2021-2025) excludes zero with equal groups,
     and how often the 90% interval lies inside -3 to +3 points."""
@@ -191,6 +220,8 @@ if __name__ == "__main__":
         false_alarms(*map(int, sys.argv[2:]))
     elif sys.argv[1:2] == ["prestige_test"]:
         prestige_test(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["common_rule_test"]:
+        common_rule_test(*map(int, sys.argv[2:]))
     elif sys.argv[1:2] == ["main_test"]:
         main_test(*map(int, sys.argv[2:]))
     else:
