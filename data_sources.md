@@ -101,6 +101,7 @@ Author names on `<inproceedings>` records are mapped to canonical DBLP person ID
 - **Outputs (untracked under `data/`):**
   - Compressed raw OAI-PMH XML responses under `data/raw/arxiv/<set>/page_*.xml.gz` (`2,180` pages total: `cs` 770 pages / `1,000,822` raw; `stat` 107 / `138,272`; `eess` 113 / `145,901`; `math` 456 / `592,342`; `physics` 701 / `911,161`; `q-bio` 33 / `41,686`)
   - `data/interim/arxiv.parquet`: `2,306,791` unique arXiv records (`2,830,184` raw records; `523,393` cross-set duplicates dropped by `arxiv_id`)
+- **First-version (`v1`) date note (TASK-02 Step 2):** Following arXiv's March 2025 OAI-PMH rewrite (`https://oaipmh.arxiv.org/oai`), the `<created>` element in `metadataPrefix=arXiv` reports the creation date of the *latest* version rather than `v1` for multi-version papers (`24,541 / 46,067` matched ICLR papers). To ensure `data/interim/paper_arxiv.parquet` records the true first-version date, `src/match_arxiv.py` resolves exact `v1` `<published>` dates (`YYYY-MM-DD`, verified identical to `arXivRaw` `v1`) for all `45,505` unique candidate arXiv IDs via the official arXiv Atom API (`POST https://export.arxiv.org/api/query`, 500 IDs/request, 1 connection, ≤1 request per 3 seconds, CC0 1.0 metadata, cached under `data/raw/arxiv/v1_dates/`).
 
 
 
