@@ -176,6 +176,50 @@ def prestige_test(reps=200, boot=200):
     print(m.to_string())
 
 
+def with_controls(job):
+    """H3 with all controls. Each control is drawn with its real shares in every group and year.
+    Papers of the top 25 and papers with a preprint are accepted more often at the same scores, and
+    so are papers of some areas. shift is the group's own effect on the decision (log odds)."""
+    temp, sizes, shift, rep, boot = job
+    rng = np.random.default_rng([SEED, rep, 17, int(-shift * 100)])
+    d = make(temp, MAIN, "no difference", rng)
+    z = shift * d["group"].to_numpy(float)
+    for y in MAIN:
+        r = temp[y]["rule"]
+        z += (d["year"] == y) * (r[0] + r[1] * d["mean"] + r[2] * d["sd"])
+    for c, x in sizes.groupby("control"):
+        d[c] = ""
+        for (y, g), i in d.groupby(["year", "group"]).groups.items():
+            t = x[(x["year"] == y) & (x["group"] == g)]
+            d.loc[i, c] = rng.choice(t["level"].to_numpy(str), len(i), p=t["papers"] / t["papers"].sum())
+    area = {a: e for a, e in zip(sorted(d["primary_area"].unique()), rng.normal(0, .3, d["primary_area"].nunique()))}
+    area["none"] = 0
+    z += .22 * (d["prestige"] == "top25") + .3 * (d["preprint"] == "yes") + d["primary_area"].map(area)
+    d["accepted"] = rng.random(len(d)) < 1 / (1 + np.exp(-z))
+    out = dict(scenario=f"shift {shift}", rep=rep)
+    for name, controls in (("without controls", ()), ("with controls", ("prestige", "preprint", "primary_area"))):
+        est, low, high, se = matched_gap(d, controls, boot=boot)
+        out |= {f"{name}, estimate": est, f"{name}, se": se, f"{name}, detected": float(low > 0 or high < 0)}
+    return out
+
+
+def controls_test(part, parts=4, reps=200, boot=200):
+    sizes = pd.read_csv(RESULTS / "control_sizes.csv", keep_default_na=False)
+    sizes = sizes[~sizes["level"].eq("unknown")].assign(group=lambda t: (t["group"] == "first_time").astype(int))
+    temp = templates()
+    jobs = [(temp, sizes, s, r, boot) for s in (0, -.3) for r in range(part, reps, parts)]
+    with ProcessPoolExecutor(WORKERS) as ex:
+        save_part(pd.DataFrame(ex.map(with_controls, jobs)), "controls", part)
+
+
+def join_controls():
+    r = join_parts("controls")
+    m = r.drop(columns="rep").groupby("scenario", sort=False).agg(["mean", "std"]).T
+    m.loc[("datasets", ""), :] = r.groupby("scenario").size()
+    m.round(4).to_csv(RESULTS / "synthetic_check_controls.csv")
+    print(m.round(4).to_string())
+
+
 def common_rule(job):
     """Headline gap when both groups share one rule per year, next to its true value."""
     from sensitivity import flip_gap
@@ -246,6 +290,10 @@ if __name__ == "__main__":
         prestige_test(*map(int, sys.argv[2:]))
     elif sys.argv[1:2] == ["common_rule_test"]:
         common_rule_test(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["controls_test"]:
+        controls_test(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["join_controls"]:
+        join_controls()
     elif sys.argv[1:2] == ["join"]:
         join()
     elif sys.argv[1:2] == ["main_test"]:

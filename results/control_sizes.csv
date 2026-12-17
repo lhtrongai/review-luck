@@ -1,0 +1,175 @@
+control,year,group,level,papers
+prestige,2021,experienced,industry,511
+prestige,2021,experienced,other,747
+prestige,2021,experienced,top25,890
+prestige,2021,experienced,unknown,30
+prestige,2021,first_time,industry,37
+prestige,2021,first_time,other,235
+prestige,2021,first_time,top25,51
+prestige,2021,first_time,unknown,34
+prestige,2022,experienced,industry,562
+prestige,2022,experienced,other,739
+prestige,2022,experienced,top25,979
+prestige,2022,experienced,unknown,12
+prestige,2022,first_time,industry,28
+prestige,2022,first_time,other,241
+prestige,2022,first_time,top25,34
+prestige,2022,first_time,unknown,16
+prestige,2023,experienced,industry,777
+prestige,2023,experienced,other,1146
+prestige,2023,experienced,top25,1472
+prestige,2023,experienced,unknown,14
+prestige,2023,first_time,industry,37
+prestige,2023,first_time,other,252
+prestige,2023,first_time,top25,56
+prestige,2023,first_time,unknown,20
+prestige,2024,experienced,industry,915
+prestige,2024,experienced,other,1912
+prestige,2024,experienced,top25,2286
+prestige,2024,experienced,unknown,17
+prestige,2024,first_time,industry,28
+prestige,2024,first_time,other,392
+prestige,2024,first_time,top25,64
+prestige,2024,first_time,unknown,16
+prestige,2025,experienced,industry,1315
+prestige,2025,experienced,other,3105
+prestige,2025,experienced,top25,3498
+prestige,2025,experienced,unknown,21
+prestige,2025,first_time,industry,33
+prestige,2025,first_time,other,471
+prestige,2025,first_time,top25,84
+prestige,2025,first_time,unknown,16
+preprint,2021,experienced,no,1378
+preprint,2021,experienced,yes,800
+preprint,2021,first_time,no,266
+preprint,2021,first_time,yes,91
+preprint,2022,experienced,no,1510
+preprint,2022,experienced,yes,782
+preprint,2022,first_time,no,261
+preprint,2022,first_time,yes,58
+preprint,2023,experienced,no,2282
+preprint,2023,experienced,yes,1127
+preprint,2023,first_time,no,294
+preprint,2023,first_time,yes,71
+preprint,2024,experienced,no,3121
+preprint,2024,experienced,yes,2009
+preprint,2024,first_time,no,402
+preprint,2024,first_time,yes,98
+preprint,2025,experienced,no,4556
+preprint,2025,experienced,yes,3383
+preprint,2025,first_time,no,441
+preprint,2025,first_time,yes,163
+primary_area,2021,experienced,none,2178
+primary_area,2021,first_time,none,357
+primary_area,2022,experienced,none,2292
+primary_area,2022,first_time,none,319
+primary_area,2023,experienced,"Applications (eg, speech processing, computer vision, NLP)",443
+primary_area,2023,experienced,Deep Learning and representational learning,997
+primary_area,2023,experienced,General Machine Learning (ie none of the above),221
+primary_area,2023,experienced,Generative models,153
+primary_area,2023,experienced,"Infrastructure (eg, datasets, competitions, implementations, libraries)",31
+primary_area,2023,experienced,"Machine Learning for Sciences (eg biology, physics, health sciences, social sciences, climate/sustainability )",172
+primary_area,2023,experienced,"Neuroscience and Cognitive Science (e.g., neural coding, brain-computer interfaces)",60
+primary_area,2023,experienced,"Optimization (eg, convex and non-convex optimization)",131
+primary_area,2023,experienced,"Probabilistic Methods (eg, variational inference, causal inference, Gaussian processes)",99
+primary_area,2023,experienced,"Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)",422
+primary_area,2023,experienced,"Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)",309
+primary_area,2023,experienced,"Theory (eg, control theory, learning theory, algorithmic game theory)",187
+primary_area,2023,experienced,Unsupervised and Self-supervised learning,179
+primary_area,2023,experienced,none,5
+primary_area,2023,first_time,"Applications (eg, speech processing, computer vision, NLP)",57
+primary_area,2023,first_time,Deep Learning and representational learning,109
+primary_area,2023,first_time,General Machine Learning (ie none of the above),27
+primary_area,2023,first_time,Generative models,16
+primary_area,2023,first_time,"Infrastructure (eg, datasets, competitions, implementations, libraries)",3
+primary_area,2023,first_time,"Machine Learning for Sciences (eg biology, physics, health sciences, social sciences, climate/sustainability )",25
+primary_area,2023,first_time,"Neuroscience and Cognitive Science (e.g., neural coding, brain-computer interfaces)",6
+primary_area,2023,first_time,"Optimization (eg, convex and non-convex optimization)",14
+primary_area,2023,first_time,"Probabilistic Methods (eg, variational inference, causal inference, Gaussian processes)",11
+primary_area,2023,first_time,"Reinforcement Learning (eg, decision and control, planning, hierarchical RL, robotics)",33
+primary_area,2023,first_time,"Social Aspects of Machine Learning (eg, AI safety, fairness, privacy, interpretability, human-AI interaction, ethics)",30
+primary_area,2023,first_time,"Theory (eg, control theory, learning theory, algorithmic game theory)",13
+primary_area,2023,first_time,Unsupervised and Self-supervised learning,15
+primary_area,2023,first_time,none,6
+primary_area,2024,experienced,applications to neuroscience & cognitive science,91
+primary_area,2024,experienced,"applications to physical sciences (physics, chemistry, biology, etc.)",220
+primary_area,2024,experienced,"applications to robotics, autonomy, planning",132
+primary_area,2024,experienced,causal reasoning,74
+primary_area,2024,experienced,datasets and benchmarks,198
+primary_area,2024,experienced,"general machine learning (i.e., none of the above)",527
+primary_area,2024,experienced,generative models,555
+primary_area,2024,experienced,"infrastructure, software libraries, hardware, etc.",33
+primary_area,2024,experienced,learning on graphs and other geometries & topologies,148
+primary_area,2024,experienced,learning theory,174
+primary_area,2024,experienced,"metric learning, kernel learning, and sparse coding",25
+primary_area,2024,experienced,"neurosymbolic & hybrid AI systems (physics-informed, logic & formal reasoning, etc.)",79
+primary_area,2024,experienced,optimization,236
+primary_area,2024,experienced,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",142
+primary_area,2024,experienced,reinforcement learning,511
+primary_area,2024,experienced,"representation learning for computer vision, audio, language, and other modalities",658
+primary_area,2024,experienced,"societal considerations including fairness, safety, privacy",397
+primary_area,2024,experienced,"transfer learning, meta learning, and lifelong learning",243
+primary_area,2024,experienced,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",551
+primary_area,2024,experienced,visualization or interpretation of learned representations,136
+primary_area,2024,first_time,applications to neuroscience & cognitive science,13
+primary_area,2024,first_time,"applications to physical sciences (physics, chemistry, biology, etc.)",25
+primary_area,2024,first_time,"applications to robotics, autonomy, planning",10
+primary_area,2024,first_time,causal reasoning,9
+primary_area,2024,first_time,datasets and benchmarks,13
+primary_area,2024,first_time,"general machine learning (i.e., none of the above)",59
+primary_area,2024,first_time,generative models,34
+primary_area,2024,first_time,"infrastructure, software libraries, hardware, etc.",1
+primary_area,2024,first_time,learning on graphs and other geometries & topologies,14
+primary_area,2024,first_time,learning theory,10
+primary_area,2024,first_time,"metric learning, kernel learning, and sparse coding",3
+primary_area,2024,first_time,"neurosymbolic & hybrid AI systems (physics-informed, logic & formal reasoning, etc.)",5
+primary_area,2024,first_time,optimization,21
+primary_area,2024,first_time,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",20
+primary_area,2024,first_time,reinforcement learning,30
+primary_area,2024,first_time,"representation learning for computer vision, audio, language, and other modalities",73
+primary_area,2024,first_time,"societal considerations including fairness, safety, privacy",29
+primary_area,2024,first_time,"transfer learning, meta learning, and lifelong learning",16
+primary_area,2024,first_time,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",88
+primary_area,2024,first_time,visualization or interpretation of learned representations,27
+primary_area,2025,experienced,"alignment, fairness, safety, privacy, and societal considerations",722
+primary_area,2025,experienced,"applications to computer vision, audio, language, and other modalities",819
+primary_area,2025,experienced,applications to neuroscience & cognitive science,139
+primary_area,2025,experienced,"applications to physical sciences (physics, chemistry, biology, etc.)",384
+primary_area,2025,experienced,"applications to robotics, autonomy, planning",163
+primary_area,2025,experienced,causal reasoning,91
+primary_area,2025,experienced,datasets and benchmarks,515
+primary_area,2025,experienced,"foundation or frontier models, including LLMs",973
+primary_area,2025,experienced,generative models,722
+primary_area,2025,experienced,"infrastructure, software libraries, hardware, systems, etc.",52
+primary_area,2025,experienced,interpretability and explainable AI,358
+primary_area,2025,experienced,learning on graphs and other geometries & topologies,310
+primary_area,2025,experienced,learning on time series and dynamical systems,152
+primary_area,2025,experienced,learning theory,283
+primary_area,2025,experienced,"neurosymbolic & hybrid AI systems (physics-informed, logic & formal reasoning, etc.)",73
+primary_area,2025,experienced,optimization,377
+primary_area,2025,experienced,"other topics in machine learning (i.e., none of the above)",352
+primary_area,2025,experienced,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",169
+primary_area,2025,experienced,reinforcement learning,526
+primary_area,2025,experienced,"transfer learning, meta learning, and lifelong learning",216
+primary_area,2025,experienced,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",543
+primary_area,2025,first_time,"alignment, fairness, safety, privacy, and societal considerations",42
+primary_area,2025,first_time,"applications to computer vision, audio, language, and other modalities",69
+primary_area,2025,first_time,applications to neuroscience & cognitive science,20
+primary_area,2025,first_time,"applications to physical sciences (physics, chemistry, biology, etc.)",38
+primary_area,2025,first_time,"applications to robotics, autonomy, planning",7
+primary_area,2025,first_time,causal reasoning,10
+primary_area,2025,first_time,datasets and benchmarks,36
+primary_area,2025,first_time,"foundation or frontier models, including LLMs",38
+primary_area,2025,first_time,generative models,39
+primary_area,2025,first_time,"infrastructure, software libraries, hardware, systems, etc.",7
+primary_area,2025,first_time,interpretability and explainable AI,44
+primary_area,2025,first_time,learning on graphs and other geometries & topologies,23
+primary_area,2025,first_time,learning on time series and dynamical systems,25
+primary_area,2025,first_time,learning theory,15
+primary_area,2025,first_time,"neurosymbolic & hybrid AI systems (physics-informed, logic & formal reasoning, etc.)",13
+primary_area,2025,first_time,optimization,30
+primary_area,2025,first_time,"other topics in machine learning (i.e., none of the above)",36
+primary_area,2025,first_time,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",12
+primary_area,2025,first_time,reinforcement learning,22
+primary_area,2025,first_time,"transfer learning, meta learning, and lifelong learning",22
+primary_area,2025,first_time,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",56

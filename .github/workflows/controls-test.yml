@@ -1,0 +1,43 @@
+name: controls-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - run: python -u src/synthetic_check.py controls_test ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: controls-${{ matrix.part }}
+          path: results/parts/
+  join:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -q numpy pandas scipy scikit-learn
+      - uses: actions/download-artifact@v4
+        with:
+          path: results/parts
+          merge-multiple: true
+      - run: python src/synthetic_check.py join_controls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/synthetic_check_controls.csv

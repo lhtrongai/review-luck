@@ -87,3 +87,21 @@ def losses():
         submitted=("paper_id", "size"), desk_rejected=("status", lambda s: s.eq("desk_rejected").sum()),
         withdrawn=("status", lambda s: s.eq("withdrawn").sum()), decided_with_scores=("decided", "sum"),
         at_least_4_scores=("n", lambda n: (n[p.loc[n.index, "decided"]] >= 4).sum())).reset_index()
+
+
+def control_sizes():
+    """Number of decided papers per year, group and level of each control. No score or decision is
+    split by group. Used to make the made-up data of synthetic_check.controls_test."""
+    g = pd.read_parquet("data/processed/paper_groups.parquet")[["paper_id", "group"]]
+    d = covariates(dataset.load()).merge(g, on="paper_id")
+    d = d[d["decided"] & d["year"].isin(MAIN) & d["group"].isin(["first_time", "experienced"])]
+    t = pd.concat([d.groupby(["year", "group", c]).size().rename("papers").reset_index().rename(columns={c: "level"})
+                   .assign(control=c) for c in ["prestige", "preprint", "primary_area"]])
+    t[["control", "year", "group", "level", "papers"]].to_csv("results/control_sizes.csv", index=False)
+    return t
+
+
+if __name__ == "__main__":
+    t = control_sizes()
+    t = t[t["control"] != "primary_area"]
+    print(t.pivot_table(index=["control", "level"], columns=["group", "year"], values="papers", aggfunc="sum").to_string())
