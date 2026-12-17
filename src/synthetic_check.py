@@ -94,15 +94,47 @@ def matched(job):
                 noise_only=noise_only_gap(d, 2) if rep < 4 else np.nan)
 
 
-def false_alarms(reps=400, boot=2000):
-    """How often the matched-score interval excludes zero when there is no difference."""
+def save_part(rows, name, part):
+    folder = RESULTS / "parts"
+    folder.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(folder / f"{name}_{part}.csv", index=False)
+    print(rows.drop(columns="rep", errors="ignore").describe().round(4).to_string())
+
+
+def join_parts(name):
+    files = sorted((RESULTS / "parts").glob(f"{name}_*.csv"))
+    r = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    assert not r.duplicated(["scenario", "rep"]).any()
+    return r
+
+
+def false_alarms(part, parts=4, reps=400, boot=2000):
+    """How often the matched-score interval excludes zero when there is no difference. The datasets
+    are shared out over several machines; part counts from 0."""
     temp = templates()
+    todo = range(1000 + part, 1000 + reps, parts)
     with ProcessPoolExecutor(WORKERS) as ex:
-        m = pd.DataFrame(ex.map(matched, [(temp, "no difference", 1000 + r, boot) for r in range(reps)]))
-    m = m.groupby("scenario", sort=False).agg(
+        m = pd.DataFrame(ex.map(matched, [(temp, "no difference", r, boot) for r in todo]))
+    save_part(m.assign(rep=list(todo)).drop(columns="noise_only"), "false_alarms", part)
+
+
+def join():
+    """Put the parts of false_alarms and common_rule_test together."""
+    m = join_parts("false_alarms").groupby("scenario", sort=False).agg(
         reps=("estimate", "size"), estimate=("estimate", "mean"), sd=("estimate", "std"),
         detected=("detected", "mean")).reset_index()
     m.round(4).to_csv(RESULTS / "synthetic_check_false_alarms.csv", index=False)
+    print(m.round(4).to_string(index=False))
+    r = join_parts("common_rule")
+    truth = r[r["rep"] < 0].set_index("scenario")["estimate"]
+    r = r[r["rep"] >= 0].copy()
+    r["truth"] = r["scenario"].map(truth)
+    r["covered"] = (r["low"] <= r["truth"]) & (r["truth"] <= r["high"])
+    r["detected"] = (r["low"] > 0) | (r["high"] < 0)
+    m = r.groupby("scenario", sort=False).agg(reps=("rep", "size"), truth=("truth", "first"), estimate=("estimate", "mean"),
+                                              sd=("estimate", "std"), covered=("covered", "mean"),
+                                              detected=("detected", "mean")).reset_index()
+    m.round(4).to_csv(RESULTS / "synthetic_check_common_rule.csv", index=False)
     print(m.round(4).to_string(index=False))
 
 
@@ -156,20 +188,12 @@ def common_rule(job):
     return dict(scenario=scenario, rep=rep, estimate=t["estimate"], low=t["low"], high=t["high"])
 
 
-def common_rule_test(reps=200, boot=200):
-    temp = templates()
+def common_rule_test(part, reps=200, boot=200):
+    """part: position of the scenario in SCENARIOS."""
+    temp, scenario = templates(), list(SCENARIOS)[part]
     with ProcessPoolExecutor(WORKERS) as ex:
-        r = pd.DataFrame(ex.map(common_rule, [(temp, s, i, boot) for s in SCENARIOS for i in (-1, *range(reps))]))
-    truth = r[r["rep"] < 0].set_index("scenario")["estimate"]
-    r = r[r["rep"] >= 0].copy()
-    r["truth"] = r["scenario"].map(truth)
-    r["covered"] = (r["low"] <= r["truth"]) & (r["truth"] <= r["high"])
-    r["detected"] = (r["low"] > 0) | (r["high"] < 0)
-    m = r.groupby("scenario", sort=False).agg(reps=("rep", "size"), truth=("truth", "first"), estimate=("estimate", "mean"),
-                                              sd=("estimate", "std"), covered=("covered", "mean"),
-                                              detected=("detected", "mean")).reset_index()
-    m.round(4).to_csv(RESULTS / "synthetic_check_common_rule.csv", index=False)
-    print(m.round(4).to_string(index=False))
+        r = pd.DataFrame(ex.map(common_rule, [(temp, scenario, i, boot) for i in (-1, *range(reps))]))
+    save_part(r, "common_rule", part)
 
 
 def main_test(reps=400, boot=500):
@@ -222,6 +246,8 @@ if __name__ == "__main__":
         prestige_test(*map(int, sys.argv[2:]))
     elif sys.argv[1:2] == ["common_rule_test"]:
         common_rule_test(*map(int, sys.argv[2:]))
+    elif sys.argv[1:2] == ["join"]:
+        join()
     elif sys.argv[1:2] == ["main_test"]:
         main_test(*map(int, sys.argv[2:]))
     else:

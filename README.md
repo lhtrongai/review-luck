@@ -36,9 +36,10 @@ The question is whether the chance that a decision would change with other revie
 ```
 python src/synthetic_check.py                    # known differences, about 1,000 made-up datasets
 python src/synthetic_check.py main_test          # false alarms of the main test
-python src/synthetic_check.py false_alarms       # false alarms of the matched-score test
+python src/synthetic_check.py false_alarms 0     # false alarms of the matched-score test, parts 0 to 3
 python src/synthetic_check.py prestige_test      # matched-score test with institution prestige
-python src/synthetic_check.py common_rule_test   # flip gap with one decision rule for both groups
+python src/synthetic_check.py common_rule_test 0 # flip gap with one decision rule for both groups, parts 0 to 4
+python src/synthetic_check.py join               # put the parts of the last two together
 ```
 
-They use all processor cores and take hours on a laptop. Set `WORKERS` to use fewer cores, and `OPENBLAS_NUM_THREADS=1`.
+The last two also run on GitHub Actions (`made-up-data-tests`). They use all processor cores and take hours on a laptop. Set `WORKERS` to use fewer cores, and `OPENBLAS_NUM_THREADS=1`.
