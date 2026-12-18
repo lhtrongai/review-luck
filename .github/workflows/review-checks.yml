@@ -1,0 +1,24 @@
+name: review-checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -q numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 pyarrow==26.0.1
+      - run: gh release download cloud-data -p papers.parquet -D cloud -R ${{ github.repository }}
+      - run: python -u src/review_checks.py cloud 2000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-checks
+          path: results/review_checks/
+          if-no-files-found: error
