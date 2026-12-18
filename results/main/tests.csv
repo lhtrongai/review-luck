@@ -1,0 +1,7 @@
+test,result
+H1 supported,True
+similar,False
+p H2,0.00036874974757625863
+p H3,0.017811286846075795
+H2 supported,True
+H3 supported,False
