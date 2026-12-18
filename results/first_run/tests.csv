@@ -1,0 +1,11 @@
+test,result
+H1 supported,True
+similar,False
+model minus split-half,-0.008323373966904926
+"model minus split-half, one rule for both groups",-0.008323373966904926
+simulated pairs exploratory,False
+p H2,7.790107143455968e-05
+p H3,0.12443276647167051
+p H3 one-sided,0.062216383235835254
+H2 supported,True
+H3 supported,False
