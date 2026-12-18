@@ -1,0 +1,7 @@
+state,label,papers,arxiv_match,before_review
+accepted,experienced,8998,0.8416,0.4903
+accepted,first_time,373,0.7373,0.3753
+rejected,experienced,11978,0.5156,0.3082
+rejected,first_time,1769,0.3499,0.1928
+withdrawn before decision,experienced,5254,0.4543,0.279
+withdrawn before decision,first_time,835,0.297,0.1629
