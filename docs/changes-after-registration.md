@@ -46,6 +46,8 @@ The code registered on OSF is tag `registration-code`. Changes made after it:
 
    Not done: a common vocabulary for the primary areas of 2023 and 2024-2025 (the two lists do not map one to one; the H4 rows are shown with their year range instead).
 
+   **Results of the checks** (18 December 2026; cloud run 50259999962 for the last three). Experienced papers reweighted to the distances of first-time papers flip 18.8% (17.6 to 20.1) against 18.2% (16.6 to 19.8) for first-time papers, so the gap goes almost entirely with where the scores sit. The noise-only reference of H3 is -0.6 points (-1.4 to +0.1) when the decision step knows only the scores, -1.7 with one more review, -2.4 with two, -3.3 with four and -6.3 with true quality; the observed -1.2 is in that range. H3 with a flexible score function: -1.4 (-2.4 to -0.3); with unknown prestige kept: -1.2 (-2.1 to -0.1); without controls on the same papers: -1.5 (-2.5 to -0.6); with a preprint before review -1.0 (-3.7 to +1.6), without -1.3 (-2.3 to -0.3). Score model on the split-half papers only: gap -13.8 (-15.0 to -12.4), 1.5 points from split-half. Reviewer SD at the same mean score, 2021-2025: +0.026 score points on 1.21 (-0.009 to +0.061). The prestige gap at the same scores of Ibrahim et al. is reproduced (-1.0, -2.5 to +0.3, against -0.9); their raw yearly rates for 2021 and 2024 are not, with any of nine top-25 lists.
+
 ## Timeline (all times UTC)
 
 | When | What |

@@ -1,0 +1,8 @@
+version,estimate,low,high,first_time,experienced
+registered regression (check),-0.0116,-0.0215,-0.0021,2040,20878
+flexible score function,-0.0135,-0.0239,-0.003,2040,20878
+"flexible score function, at least 4 scores",-0.014,-0.0262,-0.0013,1557,16501
+unknown prestige kept as a level,-0.0115,-0.0211,-0.0013,2142,20976
+"no controls, same papers as the main result",-0.0151,-0.0252,-0.0056,2040,20878
+preprint before review: yes,-0.0099,-0.037,0.0163,459,8074
+preprint before review: no,-0.0127,-0.023,-0.0028,1581,12804
