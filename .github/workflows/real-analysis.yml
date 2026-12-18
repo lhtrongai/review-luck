@@ -1,0 +1,33 @@
+name: real-analysis
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ["main_analysis.py real first", "main_analysis.py real", "sensitivity.py real"]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -q numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 pyarrow==26.0.1
+      - run: gh release download cloud-data -p papers.parquet -D cloud -R ${{ github.repository }}
+      - run: python -u src/${{ matrix.task }}
+      - id: name
+        run: echo "name=$(echo '${{ matrix.task }}' | tr ' .' '--')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: |
+            results/first_run/
+            results/main/
+            results/sensitivity.csv
+          if-no-files-found: error

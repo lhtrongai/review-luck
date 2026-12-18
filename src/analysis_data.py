@@ -15,6 +15,7 @@ from prestige import AI_TOP25, paper_prestige
 MAIN = [2021, 2022, 2023, 2024, 2025]
 REGISTRATION = Path("docs/osf-registration.txt")
 ARXIV = Path("data/interim/paper_arxiv.parquet")
+CLOUD = Path("cloud/papers.parquet")  # the same papers without IDs or names, for runs in the cloud
 
 
 def covariates(d):
@@ -66,6 +67,11 @@ def random_labels(seed=20261217):
 def real_papers():
     if not REGISTRATION.exists():
         raise SystemExit(f"The registration is not posted yet ({REGISTRATION} is missing).")
+    if CLOUD.exists():
+        d = pd.read_parquet(CLOUD)
+        for c in ("scores", "confident_scores"):
+            d[c] = d[c].map(lambda x: np.asarray(x, float))
+        return d
     if not ARXIV.exists():
         raise SystemExit(f"{ARXIV} is missing.")
     g = pd.read_parquet("data/processed/paper_groups.parquet").rename(columns={"group": "label"}).drop(columns="year")

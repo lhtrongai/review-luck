@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from analysis_data import MAIN, losses, random_labels, real_papers
+from analysis_data import CLOUD, MAIN, losses, random_labels, real_papers
 from flip_analysis import committee_model, split_half
 from matched_scores import matched_gap, noise_only_gap
 from sensitivity import flip_gap, levels
@@ -88,7 +88,8 @@ if __name__ == "__main__":
     data = real_papers() if real else random_labels()
     out = analyse(data, [2024, 2025] if first else MAIN, [] if first else EARLY, boot)
     if real:
-        out["losses"] = losses()
+        if not CLOUD.exists():
+            out["losses"] = losses()
         folder = Path("results/first_run" if first else "results/main")
         folder.mkdir(parents=True, exist_ok=True)
         for name, t in out.items():

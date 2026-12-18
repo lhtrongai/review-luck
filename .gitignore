@@ -5,3 +5,4 @@ _handoff/
 *.parquet
 *.gz
 results/parts/
+cloud/

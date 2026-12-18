@@ -169,6 +169,9 @@ def levels(papers, features, years=MAIN, boot=2000, seed=0):
 
 def confident_scores(d):
     """Scores of reviews with confidence 3 or higher."""
+    if "confident_scores" in d:
+        out = d.assign(scores=d["confident_scores"])
+        return out[out["scores"].map(len) > 0]
     r = pd.read_parquet(dataset.REVIEWS, columns=["paper_id", "rating", "confidence"]).dropna()
     s = r[r["confidence"] >= 3].groupby("paper_id")["rating"].agg(lambda x: x.to_numpy(float))
     out = d.assign(scores=d["paper_id"].map(s))
