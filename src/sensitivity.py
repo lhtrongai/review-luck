@@ -5,6 +5,13 @@ paper with columns year, scores, group, accepted, decided, and the columns named
 
 levels() gives the flip probability of each group at every level of a feature (H4).
 Labels are random unless the first argument is "real" (see analysis_data.py).
+
+Changes after registration (docs/changes-after-registration.md): an analysis of a subset of papers
+(exactly 4 or 5 or more reviews) keeps the decision rule fitted to all decided papers; the rule with
+prestige keeps papers of unknown prestige as a level of its own; the other definitions are also run
+with one rule for both groups; papers with hidden authors are left out when unknown papers are
+assigned to a group; every H3 result keeps the controls of the main H3 that it does not change and
+carries its noise-only gap; analyses that are not in section 6 are marked in the column "planned".
 """
 import sys
 
@@ -14,20 +21,22 @@ import pandas as pd
 import dataset
 from analysis_data import MAIN, random_labels, real_papers
 from flip_analysis import MIN_CELL, all_splits, dummies, logistic, pool, score_bands, shapley, summarise, table
-from matched_scores import matched_gap
+from matched_scores import matched_gap, noise_only_gap, score_models
+
+CONTROLS = ("prestige", "preprint", "primary_area")  # the controls of the main H3
 
 
 class Year:
     """One year: the papers with at least 4 scores, their splits, and the pieces of the rule."""
 
-    def __init__(self, d, extra=(), balance=None):
+    def __init__(self, d, extra=(), balance=None, only=None):
         self.d = d = summarise(d)
         self.decided = d["decided"].to_numpy(bool)
         self.group_all = d["group"].to_numpy(float)
         self.base = d[["mean", "sd"]].to_numpy(float)
         self.extra = dummies(d, extra)
         self.y = d["accepted"].to_numpy(float)
-        self.enough = (d["n"] >= 4).to_numpy()
+        self.enough = (d["n"] >= 4).to_numpy() & (d[only].to_numpy(bool) if only else True)
         p = d[self.enough].reset_index(drop=True)
         self.group = p["group"].to_numpy(int)
         self.band = score_bands(p["mean"].to_numpy(), self.group)
@@ -70,15 +79,16 @@ class Year:
 
 
 def flip_gap(papers, years=MAIN, extra=(), with_group=True, pooled_rule=False, cluster=None, balance=None,
-             boot=2000, seed=0):
+             only=None, boot=2000, seed=0):
     """Gap, its three parts and intervals, per year and pooled.
 
     pooled_rule: one rule for all years with one intercept per year (the rule of Huang 2026).
     cluster:     column whose values are drawn in the bootstrap instead of papers.
     balance:     column whose mix in group 0 is weighted to that of group 1 within each year. The
                  decision rule is fitted without these weights.
+    only:        boolean column; flips are counted only for these papers, the rule uses all.
     """
-    parts = {y: Year(papers[papers["year"] == y], extra, balance) for y in years}
+    parts = {y: Year(papers[papers["year"] == y], extra, balance, only) for y in years}
     X = {y: m.rule_rows(with_group) for y, m in parts.items()}
     Y = {y: m.y[m.decided] for y, m in parts.items()}
     if pooled_rule:
@@ -178,6 +188,12 @@ def confident_scores(d):
     return out[out["scores"].notna()]
 
 
+def relabel(d, column):
+    """The papers with the group of another label column."""
+    x = d[d[column].isin(["first_time", "experienced"]) & ~d["desk_rejected"]]
+    return x.assign(label=x[column], group=(x[column] == "first_time").astype(int))
+
+
 def run(d, boot=2000, label_error=.02):
     """d: all papers with scores in 2021-2025, with label = first_time, experienced or unknown."""
     d = d[d["year"].isin(MAIN)]
@@ -187,24 +203,34 @@ def run(d, boot=2000, label_error=.02):
     rng = np.random.default_rng(1)
     out = []
 
-    def add(name, papers, **kw):
+    def add(name, papers, planned="registered", **kw):
         t = flip_gap(papers, boot=boot, **kw)
         t = t[(t["year"] == "pooled") & t["quantity"].isin(["gap", "position", "spread", "chair"])]
-        n = papers[papers["year"].isin(kw.get("years", MAIN)) & (papers["scores"].map(len) >= 4)]["group"]
-        out.append(t.assign(analysis=name, first_time=int(n.sum()), experienced=int((n == 0).sum())))
+        n = papers[papers["year"].isin(kw.get("years", MAIN)) & (papers["scores"].map(len) >= 4)]
+        n = n[n[kw["only"]]]["group"] if kw.get("only") else n["group"]
+        out.append(t.assign(analysis=name, planned=planned, first_time=int(n.sum()), experienced=int((n == 0).sum())))
         print(name, flush=True)
 
     add("main analysis", main)
     add("one rule for all years", main, pooled_rule=True)
     add("rule with primary area, 2023-2025", main, years=area_years, extra=("primary_area",))
-    add("rule with prestige", main[main["prestige"] != "unknown"], extra=("prestige",))
+    add("rule with prestige", main, extra=("prestige",))
     decided = d[d["decided"]]
     for name, (column, one, zero, years) in DEFINITIONS.items():
         x = decided[decided[column].isin([one, zero])]
-        add(f"definition: {name}", x.assign(group=(x[column] == one).astype(int)), years=years)
+        x = x.assign(group=(x[column] == one).astype(int))
+        add(f"definition: {name}", x, years=years)
+        add(f"definition: {name}, one rule for both groups", x, "added after code review", years=years, with_group=False)
+    for column, name in (("label_registered", "labels of the registered code"),
+                         ("label_names_only", "labels without DBLP pages named on profiles")):
+        x = relabel(d, column)
+        x = x[x["decided"]]
+        add(name, x, "added after code review")
+        add(f"{name}, one rule for both groups", x, "added after code review", with_group=False)
+    named = decided[decided["label"].isin(["first_time", "experienced", "unknown"])]
     for value, name in ((1, "first-time"), (0, "experienced")):
         add(f"unknown papers counted as {name}",
-            decided.assign(group=np.where(decided["label"] == "unknown", value, decided["group"])))
+            named.assign(group=np.where(named["label"] == "unknown", value, named["group"])))
     add("withdrawn after the decision left out", main[~main["withdrawn_after_decision"]])
     add("desk rejections with scores counted as rejected",
         known[known["decided"] | known["desk_rejected"]].assign(decided=True))
@@ -213,8 +239,8 @@ def run(d, boot=2000, label_error=.02):
     for k in ["top25", "industry", "other"]:
         add(f"within prestige: {k}", main[main["prestige"] == k])
     add("same mix of primary areas, 2023-2025", main, years=area_years, balance="primary_area")
-    add("exactly 4 reviews", main[main["scores"].map(len) == 4])
-    add("5 or more reviews", main[main["scores"].map(len) >= 5])
+    add("exactly 4 reviews", main.assign(subset=main["scores"].map(len) == 4), only="subset")
+    add("5 or more reviews", main.assign(subset=main["scores"].map(len) >= 5), only="subset")
     add("bootstrap over last authors", main, cluster="last_author")
     for y in MAIN:
         add(f"without {y}", main, years=[z for z in MAIN if z != y])
@@ -222,16 +248,29 @@ def run(d, boot=2000, label_error=.02):
     add("labels changed at random", main.assign(group=np.where(flip, 1 - main["group"], main["group"])))
     t = pd.concat(out).drop(columns="year")
 
-    # H3 with the same choices
+    # H3 with the same choices; each keeps the controls of the main H3 that it does not change
     rows = []
     ranked = main[main["prestige"] != "unknown"]
-    h3 = {"with prestige only": (ranked, ("prestige",)), "with AI ranking only": (ranked, ("prestige_ai",)), "with preprint only": (main, ("preprint",)),
-          "with area only, 2023-2025": (main[main["year"].isin(area_years)], ("primary_area",)),
-          **{f"within prestige: {k}": (main[main["prestige"] == k], ()) for k in ["top25", "industry", "other"]},
-          "withdrawn papers counted as rejected": (known[~known["desk_rejected"]], ())}
-    for name, (papers, controls) in h3.items():
-        est, low, high, _ = matched_gap(papers, controls, boot=boot)
-        rows.append(dict(analysis="H3 " + name, quantity="acceptance", estimate=est, low=low, high=high))
+    rest = ("preprint", "primary_area")
+    with_withdrawn = known[~known["desk_rejected"] & (known["prestige"] != "unknown")]
+    registered_labels = relabel(d, "label_registered")
+    h3 = {"main": (ranked, CONTROLS, "registered"),
+          "with AI ranking instead of prestige": (ranked, ("prestige_ai", *rest), "registered"),
+          **{f"within prestige: {k}": (main[main["prestige"] == k], rest, "registered") for k in ["top25", "industry", "other"]},
+          "withdrawn papers counted as rejected": (with_withdrawn, CONTROLS, "registered"),
+          "labels of the registered code": (registered_labels[registered_labels["decided"] & (registered_labels["prestige"] != "unknown")],
+                                            CONTROLS, "added after code review"),
+          "with prestige only": (ranked, ("prestige",), "exploratory"),
+          "with preprint only": (main, ("preprint",), "exploratory"),
+          "with area only, 2023-2025": (main[main["year"].isin(area_years)], ("primary_area",), "exploratory")}
+    models = score_models(known[~known["desk_rejected"]])
+    model_registered = score_models(registered_labels)
+    for name, (papers, controls, planned) in h3.items():
+        est, low, high, se = matched_gap(papers, controls, boot=boot)
+        noise = noise_only_gap(papers, model_registered if name.startswith("labels") else models, controls)
+        rows.append(dict(analysis="H3 " + name, planned=planned, quantity="acceptance", estimate=est, low=low,
+                         high=high, se=se, noise_only=noise, first_time=int(papers["group"].sum()),
+                         experienced=int((papers["group"] == 0).sum())))
         print(rows[-1]["analysis"], flush=True)
     return pd.concat([t, pd.DataFrame(rows)], ignore_index=True)
 

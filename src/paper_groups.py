@@ -13,6 +13,13 @@ An author counts as
   unknown:     several DBLP persons share the name and only some of them have such a paper.
 A paper is "experienced" if any author is, "first_time" if all authors are new, otherwise "unknown".
 
+Only DBLP persons with a record dated before the year of the ICLR edition are used (change after
+registration, see docs/changes-after-registration.md). An accepted paper creates a DBLP page for an
+author who had none and a rejected paper does not, so without this the label of a new author with a
+common name would depend on the decision on the paper itself. The labels of the registered code are
+kept in the column group_registered, and labels that ignore the DBLP pages named on profiles in the
+column group_names_only.
+
 The same file holds the other definitions of experience, one column each, with the values
   first_author, without_last_neurips:     experienced, first_time, unknown
   earlier_papers:                         0, 1-2, 3-9, 10+, unknown (most experienced author)
@@ -91,22 +98,33 @@ def main():
     iclr = links[links["paper_id"].isin(accepted)].groupby("canonical_profile_id")["year"].agg(sorted).to_dict()
 
     # Fewest and most earlier papers over the DBLP persons the author could be
-    rows = []
+    first_year = pd.read_parquet(INTERIM + "dblp_first_year.parquet").set_index("dblp_pid")["first_year"].to_dict()
+    rows, registered, names_only = [], [], []
+
+    def count(pids, own, history, year):
+        n = [bisect_left(history.get(p, []), year) for p in pids] or [0]
+        return [max(own, min(n)), max(own, max(n))]
+
     for r in links.itertuples(index=False):
         own = bisect_left(iclr.get(r.canonical_profile_id, []), r.year)
-        if r.link_method == "a_profile_dblp_url" and r.link_confidence == "high" and r.dblp_pid in single:
-            pids = {r.dblp_pid}
-        else:
-            pids = set({r.dblp_pid} if r.link_method == "a_profile_dblp_url" else ()).union(*(people.get(n, ()) for n in {r.name} | variants.get(r.canonical_profile_id, set())))
+        by_name = set().union(*(people.get(n, ()) for n in {r.name} | variants.get(r.canonical_profile_id, set())))
+        profile = {r.dblp_pid} if r.link_method == "a_profile_dblp_url" else set()
+        exact = r.link_method == "a_profile_dblp_url" and r.link_confidence == "high" and r.dblp_pid in single
+        registered += count({r.dblp_pid} if exact else profile | by_name, own, years, r.year)
+        before = {p for p in by_name | profile if first_year.get(p, 9999) < r.year}
+        pids = {r.dblp_pid} if exact and r.dblp_pid in before else before
         for history in (years, delayed):
-            n = [bisect_left(history.get(p, []), r.year) for p in pids] or [0]
-            rows += [max(own, min(n)), max(own, max(n))]
+            rows += count(pids, own, history, r.year)
+        names_only += count(by_name & before, own, years, r.year)
     n = np.array(rows).reshape(len(links), 4)
     links["status"] = author_status(n[:, 0], n[:, 1])
     links["few"], links["many"] = n[:, 0], n[:, 1]
+    reg, nam = np.array(registered).reshape(-1, 2), np.array(names_only).reshape(-1, 2)
 
     paper = links["paper_id"].to_numpy()
     label = pd.DataFrame({"group": paper_label(links["status"].to_numpy(), paper),
+                          "group_registered": paper_label(author_status(reg[:, 0], reg[:, 1]), paper),
+                          "group_names_only": paper_label(author_status(nam[:, 0], nam[:, 1]), paper),
                           "without_last_neurips": paper_label(author_status(n[:, 2], n[:, 3]), paper)})
     first = links.sort_values("author_position").drop_duplicates("paper_id").set_index("paper_id")["status"]
     label["first_author"] = first.replace("new", "first_time")

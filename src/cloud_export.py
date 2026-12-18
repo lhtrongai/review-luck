@@ -6,7 +6,7 @@ import pandas as pd
 from analysis_data import CLOUD, real_papers
 from sensitivity import confident_scores
 
-d = real_papers()
+d = real_papers(cloud=False)
 c = confident_scores(d)[["paper_id", "scores"]].set_index("paper_id")["scores"]
 d["confident_scores"] = d["paper_id"].map(c).map(lambda x: x if isinstance(x, np.ndarray) else np.array([]))
 rng = np.random.default_rng()

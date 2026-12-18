@@ -6,6 +6,12 @@ matched_gap():    logistic regression of the decision on year-specific mean scor
 noise_only_gap(): the gap this regression would report if the chair ignored the group but knew each
                   paper's true quality, which noisy scores only measure in part. It is an upper
                   guide to how much of a matched-score gap score noise alone can create.
+score_models():   the score model of each year (section 5.2 of the registration), fitted to all
+                  papers with scores, withdrawn ones included.
+
+Changes after registration (docs/changes-after-registration.md): the bootstrap draws papers within
+each year; the noise-only gap uses the score model of section 5.2 and the same papers and controls as
+the result it is printed next to.
 """
 import numpy as np
 import pandas as pd
@@ -34,30 +40,47 @@ def matched_gap(decided, controls=(), boot=500, seed=0):
         return np.average(p(on) - p(on - b[0]), weights=w[g])
 
     rng = np.random.default_rng(seed)
-    n = len(d)
-    sims = [effect(np.bincount(rng.integers(0, n, n), minlength=n).astype(float)) for _ in range(boot)]
+    n, rows = len(d), [np.flatnonzero(d["year"].to_numpy() == y) for y in sorted(d["year"].unique())]
+
+    def draw():
+        w = np.zeros(n)
+        for r in rows:
+            w[r] = np.bincount(rng.integers(0, len(r), len(r)), minlength=len(r))
+        return w
+
+    if not boot:
+        return effect(np.ones(n)), np.nan, np.nan, np.nan
+    sims = [effect(draw()) for _ in range(boot)]
     return effect(np.ones(n)), *np.percentile(sims, [2.5, 97.5]), np.std(sims)
 
 
-def noise_only_gap(papers, reps=20, seed=0):
-    """Redraw scores and decisions from the fitted score model with a group-blind chair who accepts
-    the best papers by true quality, as many as were accepted that year."""
-    rng = np.random.default_rng(seed)
-    fits = {}
+def score_models(papers):
+    """Year -> score values, cutpoints and (mean, quality sd, reviewer spread) of each group, fitted
+    to all papers with scores of the year (decided and withdrawn, not desk-rejected)."""
+    out = {}
     for y, p in papers.groupby("year"):
-        p = p.reset_index(drop=True)
-        values, x, _, _ = fit_scores(p)
-        fits[y] = (p, values, *unpack(x, len(values)))
+        values, x, _, _ = fit_scores(p.reset_index(drop=True))
+        out[y] = (values, *unpack(x, len(values)))
+    return out
+
+
+def noise_only_gap(papers, models, controls=(), reps=20, seed=0):
+    """Redraw scores and decisions of `papers` from the score models with a group-blind chair who
+    accepts the best papers by true quality, as many as `papers` had accepted that year, and run
+    the regression of matched_gap with the same controls."""
+    rng = np.random.default_rng(seed)
+    years = {y: p.reset_index(drop=True) for y, p in papers.groupby("year")}
     out = []
     for _ in range(reps):
         frames = []
-        for y, (p, values, cuts, groups) in fits.items():
+        for y, p in years.items():
+            values, cuts, groups = models[y]
             g, n = p["group"].to_numpy(int), p["scores"].map(len).to_numpy()
             mu, s, tau = (np.array(v)[g] for v in zip(*groups))
             theta = mu + s * rng.normal(size=len(p))
             latent = np.repeat(theta, n) + np.repeat(tau, n) * rng.normal(size=n.sum())
             scores = np.split(values[np.searchsorted(cuts, latent)], np.cumsum(n)[:-1])
             accepted = theta >= np.quantile(theta, 1 - p["accepted"].mean())
-            frames.append(pd.DataFrame(dict(year=y, scores=scores, group=g, accepted=accepted)))
-        out.append(matched_gap(pd.concat(frames, ignore_index=True), boot=2)[0])
+            frames.append(p[list(controls)].assign(year=y, scores=scores, group=g, accepted=accepted))
+        out.append(matched_gap(pd.concat(frames, ignore_index=True), controls, boot=0)[0])
     return float(np.mean(out))

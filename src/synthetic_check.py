@@ -13,7 +13,7 @@ import pandas as pd
 
 import dataset
 from reviews import RESULTS
-from matched_scores import matched_gap, noise_only_gap
+from matched_scores import matched_gap, noise_only_gap, score_models
 from flip_analysis import committee_model, fit_rule, fit_scores, split_half, summarise, unpack
 
 SEED = 20261216
@@ -91,7 +91,7 @@ def matched(job):
     d = make(temp, MAIN, scenario, rng)
     est, low, high, _ = matched_gap(d, boot=boot)
     return dict(scenario=scenario, estimate=est, detected=low > 0 or high < 0,
-                noise_only=noise_only_gap(d, 2) if rep < 4 else np.nan)
+                noise_only=noise_only_gap(d, score_models(d), reps=2) if rep < 4 else np.nan)
 
 
 def save_part(rows, name, part):

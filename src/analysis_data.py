@@ -61,20 +61,27 @@ def random_labels(seed=20261217):
         i = d["year"] == y
         d.loc[i, column] = rng.choice(x["value"], i.sum(), p=x["papers"] / x["papers"].sum())
     d["group"] = (d["label"] == "first_time").astype(int)
-    return d
+    return d.rename(columns={"group_registered": "label_registered", "group_names_only": "label_names_only"})
 
 
-def real_papers():
-    if not REGISTRATION.exists():
-        raise SystemExit(f"The registration is not posted yet ({REGISTRATION} is missing).")
-    if CLOUD.exists():
+def registered():
+    """The registration file must exist and hold the OSF address."""
+    if not REGISTRATION.exists() or "osf.io/" not in REGISTRATION.read_text(encoding="utf-8"):
+        raise SystemExit(f"The registration is not posted yet ({REGISTRATION} is missing or has no address).")
+
+
+def real_papers(cloud=True):
+    """cloud=False reads the original data even where the cloud copy exists (to write that copy)."""
+    registered()
+    if cloud and CLOUD.exists():
         d = pd.read_parquet(CLOUD)
         for c in ("scores", "confident_scores"):
             d[c] = d[c].map(lambda x: np.asarray(x, float))
         return d
     if not ARXIV.exists():
         raise SystemExit(f"{ARXIV} is missing.")
-    g = pd.read_parquet("data/processed/paper_groups.parquet").rename(columns={"group": "label"}).drop(columns="year")
+    g = pd.read_parquet("data/processed/paper_groups.parquet").rename(
+        columns={"group": "label", "group_registered": "label_registered", "group_names_only": "label_names_only"}).drop(columns="year")
     d = covariates(dataset.load())
     d = d[d["year"] <= 2026].merge(g, on="paper_id")
     d["group"] = (d["label"] == "first_time").astype(int)
@@ -82,18 +89,34 @@ def real_papers():
 
 
 def losses():
-    """Real papers of each group and year at every step before the analysis. Same guard."""
-    if not REGISTRATION.exists():
-        raise SystemExit(f"The registration is not posted yet ({REGISTRATION} is missing).")
-    p = pd.read_parquet(dataset.PAPERS, columns=["paper_id", "year", "status"])
+    """Real papers of each group and year at every step before the analysis. Same guard. Papers
+    withdrawn after the decision are decided papers and are counted apart from those withdrawn
+    before it. The groups "unknown" and "authors_hidden" are the papers lost because the history
+    of an author is not known."""
+    registered()
+    p = pd.read_parquet(dataset.PAPERS, columns=["paper_id", "year", "status", "decision_raw"])
     g = pd.read_parquet("data/processed/paper_groups.parquet")[["paper_id", "group"]]
     d = dataset.load()[["paper_id", "n", "decided"]]
     p = p[p["year"] <= 2026].merge(g, on="paper_id").merge(d, on="paper_id", how="left")
     p["decided"] = p["decided"].eq(True)
+    late = p["status"].eq("withdrawn") & p["decision_raw"].fillna("").str.startswith(("Accept", "Reject"))
+    p["withdrawn_before"], p["withdrawn_after"] = p["status"].eq("withdrawn") & ~late, late
     return p.groupby(["year", "group"]).agg(
         submitted=("paper_id", "size"), desk_rejected=("status", lambda s: s.eq("desk_rejected").sum()),
-        withdrawn=("status", lambda s: s.eq("withdrawn").sum()), decided_with_scores=("decided", "sum"),
+        withdrawn_before_decision=("withdrawn_before", "sum"), withdrawn_after_decision=("withdrawn_after", "sum"),
+        decided_with_scores=("decided", "sum"),
         at_least_4_scores=("n", lambda n: (n[p.loc[n.index, "decided"]] >= 4).sum())).reset_index()
+
+
+def arxiv_match_rate():
+    """Share of submissions of each year with an arXiv version, and with one dated before the first
+    review. All papers together, no group."""
+    p = pd.read_parquet(dataset.PAPERS, columns=["paper_id", "year"])
+    p = p[p["year"] <= 2026]
+    a = pd.read_parquet(ARXIV)
+    p["matched"] = p["paper_id"].isin(a.loc[a["arxiv_id"].notna(), "paper_id"])
+    p["before_review"] = preprint(p["paper_id"]) == "yes"
+    return p.groupby("year")[["matched", "before_review"]].mean().round(4).reset_index()
 
 
 def control_sizes():
