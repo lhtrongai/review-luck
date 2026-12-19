@@ -1,0 +1,51 @@
+paper,year,stratum,decision,authors,authors_with_earlier,label,checked,agrees
+1,2021,"experienced, rejected",rejected,8,7,E,E,True
+2,2021,"experienced, rejected",rejected,3,3,E,E,True
+3,2021,first-time only because an author is not in DBLP,rejected,2,0,F,F,True
+4,2021,first-time only because an author is not in DBLP,accepted,4,0,F,F,True
+5,2021,"first-time, accepted",accepted,2,0,F,F,True
+6,2021,"first-time, accepted",accepted,3,0,F,F,True
+7,2021,"first-time, rejected",rejected,5,0,F,F,True
+8,2021,"first-time, rejected",rejected,6,0,F,F,True
+9,2021,"first-time, rejected",rejected,1,0,F,F,True
+10,2021,"first-time, rejected",rejected,3,0,F,F,True
+11,2022,"experienced, rejected",rejected,5,5,E,E,True
+12,2022,"experienced, rejected",rejected,2,1,E,E,True
+13,2022,first-time only because an author is not in DBLP,rejected,4,0,F,F,True
+14,2022,first-time only because an author is not in DBLP,accepted,3,0,F,F,True
+15,2022,"first-time, accepted",accepted,1,0,F,F,True
+16,2022,"first-time, accepted",accepted,2,0,F,F,True
+17,2022,"first-time, rejected",rejected,2,0,F,F,True
+18,2022,"first-time, rejected",rejected,1,0,F,F,True
+19,2022,"first-time, rejected",rejected,3,0,F,F,True
+20,2022,"first-time, rejected",rejected,2,0,F,F,True
+21,2023,"experienced, rejected",rejected,5,4,E,E,True
+22,2023,"experienced, rejected",rejected,9,6,E,E,True
+23,2023,first-time only because an author is not in DBLP,accepted,4,0,F,F,True
+24,2023,first-time only because an author is not in DBLP,rejected,4,0,F,F,True
+25,2023,"first-time, accepted",accepted,4,0,F,F,True
+26,2023,"first-time, accepted",accepted,1,0,F,F,True
+27,2023,"first-time, rejected",rejected,2,0,F,F,True
+28,2023,"first-time, rejected",rejected,2,0,F,F,True
+29,2023,"first-time, rejected",rejected,2,0,F,F,True
+30,2023,"first-time, rejected",rejected,4,0,F,F,True
+31,2024,"experienced, rejected",rejected,4,2,E,E,True
+32,2024,"experienced, rejected",rejected,4,4,E,E,True
+33,2024,first-time only because an author is not in DBLP,rejected,4,0,F,F,True
+34,2024,first-time only because an author is not in DBLP,rejected,9,0,F,F,True
+35,2024,"first-time, accepted",accepted,5,0,F,F,True
+36,2024,"first-time, accepted",accepted,4,0,F,F,True
+37,2024,"first-time, rejected",rejected,3,0,F,F,True
+38,2024,"first-time, rejected",rejected,2,0,F,F,True
+39,2024,"first-time, rejected",rejected,2,0,F,F,True
+40,2024,"first-time, rejected",rejected,5,0,F,F,True
+41,2025,"experienced, rejected",rejected,3,1,E,E,True
+42,2025,"experienced, rejected",rejected,4,3,E,E,True
+43,2025,first-time only because an author is not in DBLP,rejected,3,0,F,F,True
+44,2025,first-time only because an author is not in DBLP,rejected,1,0,F,F,True
+45,2025,"first-time, accepted",accepted,3,0,F,F,True
+46,2025,"first-time, accepted",accepted,5,0,F,F,True
+47,2025,"first-time, rejected",rejected,2,0,F,F,True
+48,2025,"first-time, rejected",rejected,5,0,F,F,True
+49,2025,"first-time, rejected",rejected,2,0,F,F,True
+50,2025,"first-time, rejected",rejected,1,0,F,F,True

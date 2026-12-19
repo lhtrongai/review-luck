@@ -1,0 +1,10 @@
+subset,papers,agree,share,low,high
+all papers,50,50,1.0,0.9289,1.0
+"stratum: experienced, rejected",10,10,1.0,0.6915,1.0
+stratum: first-time only because an author is not in DBLP,10,10,1.0,0.6915,1.0
+"stratum: first-time, accepted",10,10,1.0,0.6915,1.0
+"stratum: first-time, rejected",20,20,1.0,0.8316,1.0
+decision: rejected,37,37,1.0,0.9051,1.0
+decision: accepted,13,13,1.0,0.7529,1.0
+label: E,10,10,1.0,0.6915,1.0
+label: F,40,40,1.0,0.9119,1.0
