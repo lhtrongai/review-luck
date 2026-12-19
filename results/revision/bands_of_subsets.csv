@@ -1,0 +1,65 @@
+analysis,year,first_time,experienced,bands,smallest_first_time,smallest_experienced,position_fixed_at_zero,under_min_cell
+main analysis,2021,273,1754,7,25,60,False,False
+main analysis,2022,258,1823,7,21,41,False,False
+main analysis,2023,239,2379,8,23,23,False,False
+main analysis,2024,362,3878,9,26,35,False,False
+main analysis,2025,502,6738,9,40,48,False,False
+definition: first author new,2021,1141,814,7,65,57,False,False
+definition: first author new,2022,1058,962,9,48,48,False,False
+definition: first author new,2023,1329,1181,10,55,25,False,False
+definition: first author new,2024,2099,1953,11,24,30,False,False
+definition: first author new,2025,3392,3419,11,32,56,False,False
+definition: no earlier paper against 10 or more,2021,273,856,6,25,53,False,False
+definition: no earlier paper against 10 or more,2022,258,982,6,21,38,False,False
+definition: no earlier paper against 10 or more,2023,239,1327,7,24,30,False,False
+definition: no earlier paper against 10 or more,2024,362,2215,8,26,38,False,False
+definition: no earlier paper against 10 or more,2025,502,3990,8,40,68,False,False
+definition: 1-2 earlier papers against 10 or more,2021,285,856,6,32,53,False,False
+definition: 1-2 earlier papers against 10 or more,2022,245,982,7,28,38,False,False
+definition: 1-2 earlier papers against 10 or more,2023,277,1327,8,21,81,False,False
+definition: 1-2 earlier papers against 10 or more,2024,437,2215,9,29,38,False,False
+definition: 1-2 earlier papers against 10 or more,2025,693,3990,10,22,68,False,False
+definition: 3-9 earlier papers against 10 or more,2021,544,856,7,48,53,False,False
+definition: 3-9 earlier papers against 10 or more,2022,515,982,9,30,38,False,False
+definition: 3-9 earlier papers against 10 or more,2023,663,1327,10,22,30,False,False
+definition: 3-9 earlier papers against 10 or more,2024,984,2215,10,36,38,False,False
+definition: 3-9 earlier papers against 10 or more,2025,1593,3990,10,47,68,False,False
+definition: all authors students,2021,22,1857,1,22,1857,True,False
+definition: all authors students,2022,16,1970,1,16,1970,True,True
+definition: all authors students,2023,13,2517,1,13,2517,True,True
+definition: all authors students,2024,25,4163,1,25,4163,True,False
+definition: all authors students,2025,49,7090,2,24,1200,False,False
+"definition: no earlier ICLR submission, 2022-2025",2022,465,1501,9,29,23,False,False
+"definition: no earlier ICLR submission, 2022-2025",2023,408,2152,9,32,70,False,False
+"definition: no earlier ICLR submission, 2022-2025",2024,660,3651,10,36,27,False,False
+"definition: no earlier ICLR submission, 2022-2025",2025,924,6468,10,44,46,False,False
+definition: last NeurIPS not counted,2021,300,1721,7,28,57,False,False
+definition: last NeurIPS not counted,2022,280,1788,8,21,39,False,False
+definition: last NeurIPS not counted,2023,276,2345,9,24,23,False,False
+definition: last NeurIPS not counted,2024,403,3829,9,34,33,False,False
+definition: last NeurIPS not counted,2025,591,6623,9,45,45,False,False
+within prestige: top25,2021,42,721,1,42,721,True,False
+within prestige: top25,2022,30,785,1,30,785,True,False
+within prestige: top25,2023,33,1033,1,33,1033,True,False
+within prestige: top25,2024,47,1702,2,22,387,False,False
+within prestige: top25,2025,69,2990,3,20,360,False,False
+within prestige: industry,2021,25,411,1,25,411,True,False
+within prestige: industry,2022,24,440,1,24,440,True,False
+within prestige: industry,2023,25,550,1,25,550,True,False
+within prestige: industry,2024,18,718,1,18,718,True,True
+within prestige: industry,2025,30,1112,1,30,1112,True,False
+within prestige: other,2021,182,599,6,24,33,False,False
+within prestige: other,2022,191,588,5,23,58,False,False
+within prestige: other,2023,167,786,4,41,35,False,False
+within prestige: other,2024,287,1449,7,22,68,False,False
+within prestige: other,2025,387,2617,9,26,27,False,False
+exactly 4 reviews,2021,249,1618,7,22,54,False,False
+exactly 4 reviews,2022,217,1600,6,25,33,False,False
+exactly 4 reviews,2023,214,2117,8,22,22,False,False
+exactly 4 reviews,2024,308,3351,8,28,31,False,False
+exactly 4 reviews,2025,409,5351,9,34,44,False,False
+5 or more reviews,2021,24,136,1,24,136,True,False
+5 or more reviews,2022,41,223,2,20,50,False,False
+5 or more reviews,2023,25,262,1,25,262,True,False
+5 or more reviews,2024,54,527,2,21,104,False,False
+5 or more reviews,2025,93,1387,3,30,88,False,False

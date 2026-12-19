@@ -1,0 +1,37 @@
+feature,level,group,papers_main,flip_main,low_main,high_main,papers_first,flip_first,low_first,high_first,same_point
+primary_area,"alignment, fairness, safety, privacy, and societal considerations",1,37,0.2,0.093319,0.315686,37,0.2,0.098333,0.315456,True
+primary_area,"alignment, fairness, safety, privacy, and societal considerations",0,619,0.303657,0.276136,0.33217,619,0.303657,0.276064,0.332364,True
+primary_area,"applications to computer vision, audio, language, and other modalities",1,60,0.267778,0.169603,0.36804,60,0.267778,0.171295,0.369815,True
+primary_area,"applications to computer vision, audio, language, and other modalities",0,693,0.334213,0.305974,0.36207,693,0.334213,0.305885,0.362567,True
+primary_area,applications to neuroscience & cognitive science,1,27,0.298765,0.16664,0.44334,27,0.298765,0.169697,0.452179,True
+primary_area,applications to neuroscience & cognitive science,0,176,0.357576,0.302251,0.414863,176,0.357576,0.302643,0.415645,True
+primary_area,"applications to physical sciences (physics, chemistry, biology, etc.)",1,52,0.208974,0.122662,0.306897,52,0.208974,0.123455,0.300721,True
+primary_area,"applications to physical sciences (physics, chemistry, biology, etc.)",0,490,0.294707,0.262818,0.326873,490,0.294707,0.262371,0.328535,True
+primary_area,datasets and benchmarks,1,43,0.209302,0.111098,0.317571,43,0.209302,0.115556,0.314747,True
+primary_area,datasets and benchmarks,0,596,0.319298,0.28884,0.347963,596,0.319298,0.289318,0.349259,True
+primary_area,"foundation or frontier models, including LLMs",1,34,0.203922,0.111111,0.308333,34,0.203922,0.109255,0.306315,True
+primary_area,"foundation or frontier models, including LLMs",0,833,0.336908,0.311272,0.362828,833,0.336908,0.309852,0.363755,True
+primary_area,"general machine learning (i.e., none of the above)",1,41,0.152846,0.073496,0.243952,41,0.152846,0.071789,0.241138,True
+primary_area,"general machine learning (i.e., none of the above)",0,386,0.288733,0.250879,0.326812,386,0.288733,0.25177,0.327733,True
+primary_area,generative models,1,55,0.186667,0.108882,0.279072,55,0.186667,0.107773,0.275413,True
+primary_area,generative models,0,1049,0.322752,0.300175,0.34598,1049,0.322752,0.298685,0.344086,True
+primary_area,interpretability and explainable AI,1,32,0.295833,0.165515,0.43336,32,0.295833,0.160351,0.432285,True
+primary_area,interpretability and explainable AI,0,303,0.281628,0.242233,0.321689,303,0.281628,0.241511,0.32147,True
+primary_area,learning on graphs and other geometries & topologies,1,30,0.102222,0.035552,0.177798,30,0.102222,0.035544,0.17859,True
+primary_area,learning on graphs and other geometries & topologies,0,385,0.299386,0.261273,0.33489,385,0.299386,0.263785,0.334604,True
+primary_area,learning on time series and dynamical systems,1,22,0.157576,0.057118,0.274363,22,0.157576,0.05795,0.28149,True
+primary_area,learning on time series and dynamical systems,0,135,0.318519,0.261243,0.382683,135,0.318519,0.261142,0.379378,True
+primary_area,optimization,1,37,0.147748,0.064516,0.245622,37,0.147748,0.068377,0.241981,True
+primary_area,optimization,0,492,0.326384,0.294384,0.361045,492,0.326384,0.292196,0.360718,True
+primary_area,"other topics in machine learning (i.e., none of the above)",1,31,0.176344,0.073802,0.301603,31,0.176344,0.075542,0.301346,True
+primary_area,"other topics in machine learning (i.e., none of the above)",0,285,0.307602,0.264184,0.352603,285,0.307602,0.264388,0.349781,True
+primary_area,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",1,24,0.183333,0.070171,0.318227,24,0.183333,0.073306,0.317355,True
+primary_area,"probabilistic methods (Bayesian methods, variational inference, sampling, UQ, etc.)",0,254,0.312511,0.267232,0.359291,254,0.312511,0.267888,0.357154,True
+primary_area,reinforcement learning,1,39,0.136752,0.057134,0.230781,39,0.136752,0.054762,0.230174,True
+primary_area,reinforcement learning,0,847,0.292031,0.267487,0.317348,847,0.292031,0.268347,0.316024,True
+primary_area,"representation learning for computer vision, audio, language, and other modalities",1,54,0.180247,0.102646,0.26508,54,0.180247,0.096967,0.266667,True
+primary_area,"representation learning for computer vision, audio, language, and other modalities",0,485,0.330309,0.29765,0.36611,485,0.330309,0.297534,0.365083,True
+primary_area,"transfer learning, meta learning, and lifelong learning",1,30,0.208889,0.08641,0.343219,30,0.208889,0.088889,0.343438,True
+primary_area,"transfer learning, meta learning, and lifelong learning",0,362,0.301657,0.264474,0.339546,362,0.301657,0.264052,0.340807,True
+primary_area,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",1,113,0.185841,0.129552,0.24445,113,0.185841,0.130951,0.245895,True
+primary_area,"unsupervised, self-supervised, semi-supervised, and supervised representation learning",0,884,0.302569,0.278156,0.327496,884,0.302569,0.277197,0.327344,True

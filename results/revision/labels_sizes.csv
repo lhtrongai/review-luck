@@ -1,0 +1,21 @@
+year,experienced,first_time,unknown,label,changed
+2021,2184,357,75,main,0
+2022,2296,319,62,main,0
+2023,3414,364,82,main,0
+2024,5137,499,144,main,0
+2025,7945,603,179,main,0
+2021,2184,252,180,no candidate is unknown,105
+2022,2296,237,144,no candidate is unknown,82
+2023,3414,237,209,no candidate is unknown,127
+2024,5137,348,295,no candidate is unknown,151
+2025,7945,449,333,no candidate is unknown,154
+2021,2184,357,75,without NeurIPS D&B,0
+2022,2296,319,62,without NeurIPS D&B,0
+2023,3409,370,81,without NeurIPS D&B,6
+2024,5118,516,146,without NeurIPS D&B,21
+2025,7915,629,183,without NeurIPS D&B,33
+2021,2184,252,180,both changes,105
+2022,2296,237,144,both changes,82
+2023,3409,243,208,both changes,133
+2024,5118,364,298,both changes,172
+2025,7915,473,339,both changes,186

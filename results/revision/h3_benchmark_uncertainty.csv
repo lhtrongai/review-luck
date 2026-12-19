@@ -1,0 +1,4 @@
+papers,redraws,mean,mc_se,sd_one_draw,first_20_mean,refits,refit_mean,refit_sd,refit_low,refit_high
+"all decided papers, controls",200,-0.063435,0.000446,0.006312,-0.061475,50,-0.062817,0.002733,-0.067211,-0.057729
+"at least 4 scores, controls",200,-0.059381,0.000478,0.006754,-0.059206,50,-0.058739,0.003152,-0.064319,-0.053749
+"all decided papers, no controls",200,-0.06278,0.000452,0.006393,-0.062184,50,-0.0633,0.002635,-0.068054,-0.058721

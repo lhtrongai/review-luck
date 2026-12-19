@@ -1,0 +1,6 @@
+test,sample,bootstrap,estimate,low,high,se,p,clusters,papers
+H2 log spread ratio,H2 years,last authors,0.038124,0.017019,0.05905,0.01078,0.000405,14324,34401
+H2 log spread ratio,2017-2020,last authors,-0.021573,-0.06552,0.024147,0.023023,0.348757,2911,5194
+H2 log spread ratio,2021-2025,last authors,0.050276,0.02665,0.073806,0.01209,3.2e-05,11439,29207
+H3 acceptance at the same scores,all decided papers,last authors,-0.011625,-0.021454,-0.001026,0.005235,0.026365,9580,22918
+H3 acceptance at the same scores,at least 4 scores,last authors,-0.011229,-0.023042,0.000395,0.005975,0.06018,8180,18058
