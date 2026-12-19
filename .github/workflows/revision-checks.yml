@@ -1,0 +1,41 @@
+name: revision-checks
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "cluster benchmark spread newton (space separated, empty = all)"
+        default: ""
+      boot:
+        default: "2000"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [cluster, benchmark, spread, newton]
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+      - uses: actions/setup-python@v5
+        if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+        with:
+          python-version: "3.14"
+      - if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+        run: pip install -q numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 scikit-learn==1.10.0 pyarrow==26.0.1
+      - if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+        run: gh release download cloud-data -p papers.parquet -D cloud -R ${{ github.repository }}
+      - if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+        run: python -u src/revision_heavy.py ${{ inputs.boot }} ${{ matrix.job }}
+      - if: inputs.jobs == '' || contains(inputs.jobs, matrix.job)
+        run: |
+          tar czf revision-${{ matrix.job }}.tar.gz results/revision/*.csv
+          gh release view revision-results -R ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create revision-results -R ${{ github.repository }} --title revision-results --notes "Outputs of src/revision_heavy.py" || true
+          gh release upload revision-results revision-${{ matrix.job }}.tar.gz --clobber -R ${{ github.repository }}
