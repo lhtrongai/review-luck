@@ -83,7 +83,7 @@ def h2_cluster(known, years, boot, seed=0):
 
     def pooled(w):
         one = [(m.x + (v - 1) @ m.influence)[len(m.values) + 2] for m, v in zip(models.values(), w)]
-        return np.average(one, weights=[v.sum() for v in w])
+        return np.average(one, weights=[v[m.done].sum() for m, v in zip(models.values(), w)])  # as the registered pooling
 
     est = pooled([np.ones(m.papers) for m in models.values()])
     sims = np.array([pooled(np.split(np.bincount(rng.integers(0, k, k), minlength=k)[code].astype(float), ends))
@@ -280,7 +280,7 @@ def spread(known, decided):
             q, ll = m.fit(None if form == "constant" else np.concatenate([fits["constant"][1], np.zeros(m.extra)]))
             cov = m.hessian(q)
             fits[form] = (m, q, ll)
-            row = dict(year=y, form=form, papers=len(papers), loglik=ll, log_ratio=m.log_ratio(q),
+            row = dict(year=y, form=form, papers=len(papers), decided=int(papers["decided"].sum()), loglik=ll, log_ratio=m.log_ratio(q),
                        se=delta_se(m.log_ratio, q, cov))
             if form != "constant":
                 row["lr_p"] = chi2.sf(2 * (ll - fits["constant"][2]), m.extra)
@@ -298,7 +298,7 @@ def spread(known, decided):
     pooled = []
     for name, years in (("H2 years", EARLY + MAIN), ("2017-2020", EARLY), ("2021-2025", MAIN)):
         for form, t in rows[rows["year"].isin(years)].groupby("form"):
-            w = t["papers"].to_numpy(float)
+            w = t["decided"].to_numpy(float)  # the weights of the registered pooling
             est = np.average(t["log_ratio"], weights=w)
             se = np.sqrt((w ** 2 * t["se"] ** 2).sum()) / w.sum()
             pooled.append(dict(year=name, form=form, papers=int(w.sum()), log_ratio=est, se=se,
@@ -334,7 +334,7 @@ def newton(known, draws, seed=0):
             step = (x + (w - 1) @ influence)[m.cats + 2]
             freq = [np.bincount(index[k], w[m.g == k], len(m.data[k][0])) for k in (0, 1)]
             full, _ = m.fit(tight, freq=freq, gtol=1e-6)
-            one.append((step, full[m.cats + 2], w.sum()))
+            one.append((step, full[m.cats + 2], w[~m.p["withdrawn"].to_numpy(bool)].sum()))
             rows.append(dict(draw=i, year=y, one_step=step, full=full[m.cats + 2], point=x[m.cats + 2],
                              point_tight=tight[m.cats + 2]))
         w = [t[2] for t in one]
