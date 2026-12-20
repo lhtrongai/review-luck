@@ -1,4 +1,4 @@
-"""Append TASK-02 arXiv matching and OpenReview signal coverage to COVERAGE.md
+"""Append arXiv matching and OpenReview signal coverage to COVERAGE.md
 and generate the 100-paper hand-check CSV (seed 20261217).
 
 Never reads or splits by paper status, decisions, or review ratings.
@@ -26,7 +26,7 @@ HANDCHECK_CSV_PATH = Path("data/processed/handcheck_arxiv_100.csv")
 SEED = 20261217
 N_MATCHED = 60
 N_UNMATCHED = 40
-SECTION_MARKER = "## 7. arXiv Preprint Matching Coverage by Year (TASK-02)"
+SECTION_MARKER = "## 7. arXiv Preprint Matching Coverage by Year"
 
 
 def fmt_authors(authors: Any) -> str:
@@ -180,7 +180,7 @@ def build_coverage_section(
     lines.append("")
 
     # Section 8: OpenReview Dates and Code Links
-    lines.append("## 8. OpenReview Dates, Code Links, and Supplementary Fields by Year (TASK-02)")
+    lines.append("## 8. OpenReview Dates, Code Links, and Supplementary Fields by Year")
     lines.append("")
     lines.append(
         "| Year | Papers | With First Review | Has Code Link | Code Link % | Has Supplementary | Supplementary % | Fields Available in Record | Code Link Field Breakdown |"
@@ -214,7 +214,7 @@ def build_coverage_section(
         f"**{tot_supp:,}** | **{100 * tot_supp / tot_papers:.1f}%** | — | — |"
     )
     lines.append("")
-    lines.append("### Notes on Code Fields, Supplementary Fields, and Hand-Check Sample (TASK-02)")
+    lines.append("### Notes on Code Fields, Supplementary Fields, and Hand-Check Sample")
     lines.append("")
     lines.append(
         "1. **Dedicated `code` field availability:** A `code` key appears in raw OpenReview submission records only in 2018–2022 "
@@ -258,7 +258,7 @@ def main() -> None:
         base = existing.rstrip()
     updated = base + "\n\n" + section_md
     COVERAGE_MD_PATH.write_text(updated, encoding="utf-8")
-    print(f"Updated {COVERAGE_MD_PATH} with TASK-02 coverage sections (7 & 8).", flush=True)
+    print(f"Updated {COVERAGE_MD_PATH} with arXiv coverage sections (7 & 8).", flush=True)
 
 
 if __name__ == "__main__":

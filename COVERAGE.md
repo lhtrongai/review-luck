@@ -105,7 +105,7 @@
 8. **DBLP dump horizon:** As of `Tue, 15 Dec 2026 21:57:09 GMT`, DBLP indexes ICLR main track through 2026, and ICML and NeurIPS main tracks through 2025 (so ICML 2026 and NeurIPS 2026 are not yet present in DBLP for ICLR 2027 authors' prior histories).
 9. **Hand-check sample:** `data/processed/handcheck_200.csv` contains 200 randomly sampled authorships (`seed = 20261216`) with empty `correct_link` and `note` columns ready for manual link-accuracy verification.
 
-## 7. arXiv Preprint Matching Coverage by Year (TASK-02)
+## 7. arXiv Preprint Matching Coverage by Year
 
 - **arXiv OAI-PMH snapshot:** harvested sets `q-bio, stat, eess, cs, math, physics` with datestamps `2016-01-01` to `2026-12-17` (`2,306,791` unique arXiv records in `data/interim/arxiv.parquet`).
 - **Matching equality:** matching uses only submission title, authors, and abstract (identical rules for every paper; `status`, decisions, and ratings are never read).
@@ -125,7 +125,7 @@
 | 2027 | 42,762 | 13,487 | 31.5% | 1,728 | 11,518 | 138 | 103 | 29,275 | 68.5% |
 | **Total** | **98,724** | **46,067** | **46.7%** | **30,151** | **11,538** | **2,555** | **1,823** | **52,657** | **53.3%** |
 
-## 8. OpenReview Dates, Code Links, and Supplementary Fields by Year (TASK-02)
+## 8. OpenReview Dates, Code Links, and Supplementary Fields by Year
 
 | Year | Papers | With First Review | Has Code Link | Code Link % | Has Supplementary | Supplementary % | Fields Available in Record | Code Link Field Breakdown |
 |---:|---:|---:|---:|---:|---:|---:|---|---|
@@ -142,7 +142,7 @@
 | 2027 | 42,762 | 40,777 | 2,413 | 5.6% | 17,091 | 40.0% | abstract/text, supplementary_material | `abstract`: 2,412, `TLDR`: 1 |
 | **Total** | **98,724** | **95,894** | **8,426** | **8.5%** | **38,346** | **38.8%** | — | — |
 
-### Notes on Code Fields, Supplementary Fields, and Hand-Check Sample (TASK-02)
+### Notes on Code Fields, Supplementary Fields, and Hand-Check Sample
 
 1. **Dedicated `code` field availability:** A `code` key appears in raw OpenReview submission records only in 2018–2022 (empty on all 69 records where it appears in 2022; absent in 2017 and 2023–2027). In 2020, `code` contains author-entered URLs (recorded as `code`) alongside OpenReview/PapersWithCode badges (`code_badge`). In 2018, 2019, and 2021, non-empty `code` values are OpenReview/PapersWithCode markdown badges (`code_badge`), which are distinguished in `code_field` so downstream analyses can separate them from author-submitted links.
 2. **`supplementary_material` availability:** Present in 2021–2027 (author-uploaded `.zip`/`.pdf` attachments); absent in 2017–2020.
